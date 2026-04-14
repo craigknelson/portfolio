@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Craig Kuznik Nelson</title>
+<!-- Primary: Boldonse | Secondary: Antonio -->
+<link href="https://fonts.googleapis.com/css2?family=Boldonse&family=Antonio:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: rgba(255, 255, 255, 0.9);
+    --glass-rim: rgba(255, 255, 255, 1);
+    --glass-edge: rgba(255, 255, 255, 0.15);
+    --void-floor: #121214;
+    --blend-mode: screen;
+    --glitch-shadow-1: rgba(255,0,255,0.6);
+    --glitch-shadow-2: rgba(0,255,255,0.6);
+    --tile-bg: rgba(255, 255, 255, 0.05);
+    --tile-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.9);
+    --tile-frame-shadow: inset 0 0 50px rgba(0,0,0,0.6);
+    --tile-bevel: inset 0 2px 4px rgba(255,255,255,0.3), inset 0 -4px 8px rgba(0,0,0,0.6), inset 0 0 0 1.5px rgba(255,255,255,0.1);
+    --ui-bevel: inset 0 2px 4px rgba(255,255,255,0.3), inset 0 -4px 8px rgba(0,0,0,0.6), inset 0 0 0 1.5px rgba(255,255,255,0.1);
+    --footer-border: 1px solid rgba(255,255,255,0.05);
+    --toggle-bg: rgba(255, 255, 255, 0.08);
+    --knob-bg: rgba(255, 255, 255, 0.2);
+    --glass-input-bg: rgba(255, 255, 255, 0.06);
+    --glass-menu-bg: rgba(20, 20, 22, 0.85);
+    --corner-radius: 32px;
+    --crt-glow: rgba(0, 255, 255, 0.4); 
+    --glow-blend: overlay;
+    --primary-font: 'Boldonse', sans-serif;
+    --secondary-font: 'Antonio', sans-serif;
+  }
+
+  html.light-mode {
+    --ink: #121214;
+    --glass-rim: rgba(255, 255, 255, 1);
+    --glass-edge: rgba(0, 0, 0, 0.08);
+    --void-floor: #f5f5f7;
+    --blend-mode: multiply;
+    --glitch-shadow-1: rgba(255,0,255,1);
+    --glitch-shadow-2: rgba(0,255,255,1);
+    --tile-bg: rgba(255, 255, 255, 0.5);
+    --tile-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+    --tile-frame-shadow: inset 0 0 20px rgba(0,0,0,0.02);
+    --tile-bevel: inset 0 2px 4px rgba(255,255,255,1), inset 0 -4px 8px rgba(0,0,0,0.1), inset 0 0 0 1.5px rgba(255,255,255,0.6);
+    --ui-bevel: inset 0 2px 4px rgba(255,255,255,1), inset 0 -4px 8px rgba(0,0,0,0.1), inset 0 0 0 1.5px rgba(255,255,255,0.6);
+    --footer-border: 1px solid rgba(0,0,0,0.1);
+    --toggle-bg: rgba(0, 0, 0, 0.04);
+    --knob-bg: rgba(255, 255, 255, 1);
+    --glass-input-bg: rgba(0, 0, 0, 0.03);
+    --glass-menu-bg: rgba(255, 255, 255, 0.8);
+    --crt-glow: rgba(0, 200, 255, 0.25);
+    --glow-blend: soft-light;
+  }
+  
+  *{box-sizing:border-box;margin:0;padding:0}
+  
+  html { background-color: var(--void-floor); scroll-behavior: smooth; height: 100%; }
+  body { color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; min-height: 100%; overflow-y: auto; overflow-x: hidden; padding: clamp(30px, 5vw, 50px) clamp(20px, 5vw, 72px) 40px; cursor: default; }
+
+  /* --- CRT Environment --- */
+  .crt-vignette { position: fixed; inset: 0; z-index: 9998; pointer-events: none; background: radial-gradient(circle at center, transparent 70%, rgba(0, 0, 0, 0.3) 100%); box-shadow: inset 0 0 60px rgba(0,0,0,0.5); }
+  .crt-scanlines { position: fixed; inset: 0; z-index: 9997; pointer-events: none; background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.08) 51%); background-size: 100% 4px; animation: scanline-drift 12s linear infinite; }
+  .crt-scanlines::after { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 10vh; background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.02), transparent); animation: refresh-roll 8s linear infinite; }
+  .crt-noise { position: fixed; top: -10vh; left: -10vw; width: 120vw; height: 120vh; z-index: 9999; pointer-events: none; background-image: url('data:image/svg+xml,%3Csvg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noise"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="4" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noise)" opacity="0.08"/%3E%3C/svg%3E'); background-repeat: repeat; background-size: 256px 256px; animation: noise-jitter 0.2s steps(1) infinite; }
+  @keyframes scanline-drift { 0% { background-position: 0 0; } 100% { background-position: 0 100vh; } }
+  @keyframes refresh-roll { 0% { transform: translateY(-10vh); } 100% { transform: translateY(110vh); } }
+  @keyframes noise-jitter { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-0.5%, 0.5%); } 50% { transform: translate(0.5%, -0.5%); } }
+
+  /* --- Full-Page Signal Tear (rare, brilliant chromatic aberration) --- */
+  .is-glitching { animation: full-page-tear 0.18s steps(2, jump-none) both; }
+  @keyframes full-page-tear {
+    0%   { transform: translate(0); text-shadow: none; }
+    15%  { transform: translate(-6px, 0); text-shadow: 5px 0 0 var(--glitch-shadow-1), -5px 0 0 var(--glitch-shadow-2); }
+    35%  { transform: translate(10px, 0); text-shadow: -8px 0 0 var(--glitch-shadow-1), 8px 0 0 var(--glitch-shadow-2); }
+    55%  { transform: translate(-3px, 0); text-shadow: 3px 0 0 var(--glitch-shadow-1), -3px 0 0 var(--glitch-shadow-2); }
+    100% { transform: translate(0); text-shadow: none; }
+  }
+
+  #fluid-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; background: var(--void-floor); }
+  
+  #crt-wrapper { position: relative; max-width: 1400px; margin: 0 auto; }
+
+  /* --- HEADER & CONTROLS RESTRUCTURE --- */
+  header { 
+    display: flex; justify-content: space-between; align-items: center; 
+    margin-bottom: 24px; padding-bottom: 24px; border-bottom: var(--footer-border); 
+  }
+  .header-right { display: flex; align-items: center; gap: 32px; }
+  
+  @media(max-width: 700px) {
+    header { flex-direction: column; align-items: flex-start; gap: 20px; }
+    .header-right { width: 100%; justify-content: space-between; }
+  }
+
+  .controls-bar { 
+    display: flex; justify-content: space-between; align-items: center; 
+    margin-bottom: clamp(40px, 6vw, 80px); flex-wrap: wrap; gap: 16px;
+  }
+
+  .filter-group { display: flex; gap: 12px; flex-wrap: wrap; }
+  .filter-item { display: flex; flex-direction: column; gap: 6px; position: relative; }
+
+  /* --- DROPDOWNS --- */
+  .custom-dropdown { position: relative; min-width: 160px; width: auto; }
+  .dropdown-trigger {
+    background: var(--glass-input-bg); border: 1.5px solid var(--glass-edge); border-radius: 100px; padding: 10px 40px 10px 20px;
+    color: var(--ink); font-family: var(--secondary-font); font-weight: 400; font-size: 14px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    display: flex; align-items: center; justify-content: space-between; box-shadow: var(--ui-bevel); width: 100%; height: 40px;
+  }
+  .dropdown-trigger:hover { background: var(--toggle-bg); border-color: var(--glass-rim); transform: translateY(-1px); }
+  .dropdown-trigger::after { content: ""; position: absolute; right: 20px; top: 50%; width: 0; height: 0; border-left: 4px solid transparent; border-right: 3px solid transparent; border-top: 4px solid var(--ink); opacity: 0.4; transform: translateY(-50%); transition: transform 0.3s ease; }
+  .custom-dropdown.is-open .dropdown-trigger::after { transform: translateY(-50%) rotate(180deg); }
+  
+  .dropdown-menu {
+    position: absolute; top: calc(100% + 8px); left: 0; width: 100%; 
+    background: var(--glass-menu-bg); border: 1.5px solid var(--glass-edge);
+    border-radius: 20px; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); z-index: 100; opacity: 0; visibility: hidden;
+    transform: translateY(10px); transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+  }
+  .custom-dropdown.is-open .dropdown-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+  .dropdown-option { 
+    padding: 12px 20px; color: var(--ink); font-family: var(--secondary-font); font-size: 13px; 
+    letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; transition: background 0.3s ease, padding-left 0.3s ease; 
+    border-bottom: 1px solid rgba(255,255,255,0.03); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .dropdown-option:last-child { border-bottom: none; }
+  .dropdown-option:hover { background: rgba(255, 255, 255, 0.1); padding-left: 24px; }
+  html.light-mode .dropdown-option:hover { background: rgba(0, 0, 0, 0.05); }
+  .dropdown-option.is-selected { color: var(--ink); font-weight: 700; background: rgba(255, 255, 255, 0.12); }
+
+  /* --- TOGGLE SWITCHES (Theme & View) --- */
+  .theme-switch, .view-switch {
+    width: 62px; height: 40px; background: var(--glass-input-bg); border-radius: 100px;
+    border: 1.5px solid var(--glass-edge); position: relative; cursor: pointer;
+    backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); box-shadow: var(--ui-bevel); transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .theme-switch:hover, .view-switch:hover { background: var(--toggle-bg); border-color: var(--glass-rim); transform: translateY(-1px); }
+  
+  .toggle-knob {
+    width: 28px; height: 28px; background: var(--knob-bg); border-radius: 50%;
+    position: absolute; top: 5px; left: 5px; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    border: 1px solid rgba(255,255,255,0.4); box-shadow: 0 4px 12px rgba(0,0,0,0.3), inset 0 1px 1px rgba(255,255,255,0.4);
+    transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), background 0.4s ease;
+  }
+  html.light-mode .toggle-knob { border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 4px 10px rgba(0,0,0,0.1), inset 0 1px 1px rgba(255,255,255,1); }
+
+  html.light-mode #theme-btn .toggle-knob { transform: translateX(22px); }
+  .view-switch.is-list .toggle-knob { transform: translateX(22px); }
+
+  .switch-icon {
+    position: absolute; top: 50%; left: 50%; width: 14px; height: 14px;
+    transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    stroke: #fff; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;
+  }
+  html.light-mode .switch-icon { stroke: #121214; }
+
+  .icon-sun { opacity: 0; transform: translate(-50%, -50%) rotate(-90deg) scale(0.5); }
+  .icon-moon { opacity: 1; transform: translate(-50%, -50%) rotate(0deg) scale(1); }
+  html.light-mode .icon-moon { opacity: 0; transform: translate(-50%, -50%) rotate(90deg) scale(0.5); }
+  html.light-mode .icon-sun { opacity: 1; transform: translate(-50%, -50%) rotate(0deg) scale(1); }
+
+  .icon-list { opacity: 0; transform: translate(-50%, -50%) rotate(-90deg) scale(0.5); }
+  .icon-gallery { opacity: 1; transform: translate(-50%, -50%) rotate(0deg) scale(1); }
+  .view-switch.is-list .icon-gallery { opacity: 0; transform: translate(-50%, -50%) rotate(90deg) scale(0.5); }
+  .view-switch.is-list .icon-list { opacity: 1; transform: translate(-50%, -50%) rotate(0deg) scale(1); }
+
+  .wordmark { font-family: var(--primary-font); font-size: 16px; font-weight: 400; letter-spacing: 0.03em; text-transform: uppercase; line-height: 1; mix-blend-mode: var(--blend-mode); }
+  .meta-tag { font-family: var(--secondary-font); font-weight: 700; font-size: 13px; letter-spacing: 0.18em; opacity: 0.4; mix-blend-mode: var(--blend-mode); }
+
+  /* --- GRID SYSTEM (GALLERY DEFAULT) --- */
+  .grid-layout { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(60px, 8vw, 100px); padding-bottom: 60px; transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @media(max-width:900px){.grid-layout:not(.is-list-view){grid-template-columns:1fr}}
+
+  /* --- LIST VIEW MODIFIER --- */
+  #project-grid.is-list-view { display: flex; flex-direction: column; gap: 0; }
+  #project-grid.is-list-view .tile:not(.is-expanded) {
+    aspect-ratio: auto; background: transparent; box-shadow: none; border-radius: 0;
+    padding: 32px 20px; border-bottom: 1px solid var(--glass-edge); transform: none !important;
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+    transition: background 0.3s ease, padding-left 0.3s ease;
+  }
+  #project-grid.is-list-view .tile:not(.is-expanded):last-child { border-bottom: none; }
+  #project-grid.is-list-view .tile:not(.is-expanded):hover { background: rgba(255, 255, 255, 0.08); padding-left: 40px; }
+  html.light-mode #project-grid.is-list-view .tile:not(.is-expanded):hover { background: rgba(0, 0, 0, 0.04); }
+  
+  #project-grid.is-list-view .tile:not(.is-expanded) .tile-video,
+  #project-grid.is-list-view .tile:not(.is-expanded) .tile-glow,
+  #project-grid.is-list-view .tile:not(.is-expanded) .tile-glare,
+  #project-grid.is-list-view .tile:not(.is-expanded) .tile-frame,
+  #project-grid.is-list-view .tile:not(.is-expanded) .tile-specular,
+  #project-grid.is-list-view .tile:not(.is-expanded) .tile-refraction { display: none; }
+
+  #project-grid.is-list-view .tile:not(.is-expanded) .tile-label {
+    position: relative; opacity: 1; flex-direction: row; justify-content: space-between; align-items: baseline;
+    width: 100%; padding: 0; pointer-events: none;
+  }
+  #project-grid.is-list-view .tile:not(.is-expanded) .label-main {
+    text-shadow: none; color: var(--ink); font-size: clamp(32px, 5vw, 64px); text-align: left; max-width: none; transition: opacity 0.3s ease;
+  }
+  #project-grid.is-list-view .tile:not(.is-expanded) .label-sub {
+    text-shadow: none; color: var(--ink); opacity: 0.4; font-size: clamp(14px, 2vw, 18px); margin-top: 0; text-align: right; transition: opacity 0.3s ease;
+  }
+  #project-grid.is-list-view .tile:not(.is-expanded):hover .label-main { opacity: 1; }
+  #project-grid.is-list-view .tile:not(.is-expanded):hover .label-sub { opacity: 0.8; }
+
+  @media(max-width: 600px) {
+    #project-grid.is-list-view .tile:not(.is-expanded) .tile-label { flex-direction: column; align-items: flex-start; gap: 8px; }
+    #project-grid.is-list-view .tile:not(.is-expanded) .label-sub { text-align: left; }
+  }
+
+  #project-grid.is-list-view .tile.is-expanded { padding: 0; border-bottom: none; margin: 40px 0; border-radius: var(--corner-radius); }
+  #project-grid.is-list-view .tile.is-expanded .tile-label { display: none; }
+
+  /* --- HIGH-FIDELITY TILE SYSTEM --- */
+  .tile {
+    position:relative; width:100%; aspect-ratio: 16 / 9; cursor: pointer; border-radius: var(--corner-radius); 
+    transform-style:preserve-3d; transition: transform .7s cubic-bezier(.2,.8,.2,1), opacity 0.4s ease, scale 0.4s ease, grid-column 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+    background: var(--tile-bg); 
+    backdrop-filter: blur(40px) saturate(180%); -webkit-backdrop-filter: blur(40px) saturate(180%); 
+    --b-x: var(--bevel-x, 0px); --b-y: var(--bevel-y, 4px);
+    --dynamic-bevel: inset var(--b-x) var(--b-y) 6px rgba(255,255,255,0.4), inset calc(var(--b-x) * -1.5) calc(var(--b-y) * -1.5) 12px rgba(0,0,0,0.7), inset 0 0 0 1px rgba(255,255,255,0.15);
+    box-shadow: var(--tile-shadow), var(--dynamic-bevel); overflow: hidden;
+  }
+  html.light-mode .tile { --dynamic-bevel: inset var(--b-x) var(--b-y) 6px rgba(255,255,255,1), inset calc(var(--b-x) * -1.5) calc(var(--b-y) * -1.5) 12px rgba(0,0,0,0.15), inset 0 0 0 1px rgba(255,255,255,0.6); }
+  
+  .tile.is-expanded { grid-column: 1 / -1; aspect-ratio: auto; min-height: 100vh; cursor: default; transform: none !important; order: -1; background: var(--void-floor); padding-bottom: 20px; z-index: 10000; }
+  .tile.is-hidden { display: none; }
+  
+  .tile-glow { position: absolute; inset: 0; border-radius: var(--corner-radius); pointer-events: none; z-index: 2; box-shadow: inset 0 0 50px var(--crt-glow); opacity: 0; transition: opacity 0.6s ease; }
+  .tile:not(.is-expanded):hover .tile-glow { opacity: 1; }
+
+  .tile-glare {
+    position: absolute; inset: 0; z-index: 12; pointer-events: none; border-radius: var(--corner-radius);
+    background-image: linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.15) 45%, transparent 50%);
+    background-size: 250% 250%; background-position: var(--glare-pos, 50% 50%);
+    opacity: 0; transition: opacity 0.4s ease; mix-blend-mode: overlay;
+  }
+  .tile:not(.is-expanded):hover .tile-glare { opacity: 1; }
+
+  .tile-frame { position: absolute; inset: 0; pointer-events: none; z-index: 10; border-radius: var(--corner-radius); box-shadow: inset 0 0 0 1.5px var(--glass-edge), var(--tile-frame-shadow); }
+  
+  .tile-specular { position: absolute; inset: 0; pointer-events: none; z-index: 11; border-radius: var(--corner-radius); overflow: hidden; }
+  .tile-specular::before { content: ''; position: absolute; top: 0; left: calc(var(--mouse-x, 50%) - 25%); width: 50%; height: 2px; background: linear-gradient(90deg, transparent, var(--glass-rim), transparent); filter: blur(0.5px); opacity: 0.8; }
+  .tile-specular::after { content: ''; position: absolute; top: calc(var(--mouse-y, 50%) - 25%); left: 0; width: 2px; height: 50%; background: linear-gradient(180deg, transparent, var(--glass-rim), transparent); filter: blur(0.5px); opacity: 0.6; }
+  
+  .tile-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 1; transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); z-index: 1; border-radius: var(--corner-radius); filter: contrast(1.05) saturate(1.0); transform: scale(1.03); }
+  .tile:not(.is-expanded):hover .tile-video { transform: scale(1.08); filter: blur(4px) contrast(1.1) saturate(1.6) brightness(0.65); }
+  .tile.is-expanded .tile-video { opacity: 0; visibility: hidden; pointer-events: none; }
+
+  .tile-label { 
+    position:absolute; inset:0; display:flex; flex-direction: column; align-items:center; justify-content:center; 
+    opacity:0; transition:opacity .5s ease; z-index:20; pointer-events: none; padding: 20px; text-align: center; color: rgba(255,255,255,0.95);
+  }
+  .tile:not(.is-expanded):hover .tile-label { opacity:1; }
+  .label-main { font-family: var(--primary-font); font-size: clamp(22px, 3.5vw, 38px); font-weight: 400; text-transform: uppercase; letter-spacing: 0.03em; text-shadow: 0 4px 16px rgba(0,0,0,0.2), 0 1px 3px rgba(0,0,0,0.3); }
+  .label-sub { font-family: var(--secondary-font); font-weight: 700; font-size: 14px; letter-spacing: 0.15em; color: rgba(255,255,255,0.85); margin-top: 4px; text-transform: uppercase; }
+
+  .close-btn { position: absolute; top: 40px; right: 40px; z-index: 100; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-edge); border-radius: 50%; color: var(--ink); cursor: pointer; opacity: 0; pointer-events: none; transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); backdrop-filter: blur(10px); box-shadow: var(--ui-bevel); }
+  .tile.is-expanded .close-btn { opacity: 0.6; pointer-events: auto; }
+  .close-btn:hover { opacity: 1; transform: scale(1.1) rotate(90deg); border-color: var(--glass-rim); }
+
+  /* EXPANDED CONTENT */
+  .detail-view { display: none; opacity: 0; transition: opacity 0.6s ease 0.4s; padding: clamp(60px, 10vw, 100px) clamp(30px, 6vw, 100px) 20px; position: relative; z-index: 30; flex-direction: column; gap: 48px; }
+  .tile.is-expanded .detail-view { display: flex; opacity: 1; }
+
+  .detail-header { display: flex; flex-direction: column; margin-bottom: 20px; container-type: inline-size; }
+  .detail-eyebrow { font-family: var(--secondary-font); font-weight: 700; font-size: 14px; letter-spacing: 0.4em; opacity: 0.4; text-transform: uppercase; }
+  .detail-title { font-family: var(--primary-font); font-size: clamp(20px, 7cqi, 80px); line-height: 1.4; text-transform: uppercase; color: var(--ink); margin-top: 24px; white-space: nowrap; }
+
+  .detail-body { display: flex; gap: clamp(60px, 8vw, 100px); align-items: start; }
+  .detail-desc { flex: 1; font-family: var(--secondary-font); font-size: 18px; line-height: 1.7; letter-spacing: 0.01em; opacity: 0.8; color: var(--ink); }
+  .detail-desc b { color: var(--ink); font-weight: 700; }
+  
+  .detail-sidebar { flex: 0 0 300px; display: flex; flex-direction: column; gap: 60px; border-left: 1px solid var(--glass-edge); padding-left: 48px; }
+  @media(max-width:900px){.detail-body{flex-direction: column; gap: 60px;} .detail-sidebar{flex: 1 1 100%; border-left:none; padding-left:0; border-top:1px solid var(--glass-edge); padding-top:40px;}}
+  
+  .stat-group { display: flex; flex-direction: column; gap: 48px; }
+  .stat-item { display: flex; flex-direction: column; gap: 8px; }
+  .stat-val { font-family: var(--primary-font); font-size: 52px; color: var(--ink); line-height: 1; }
+  .stat-label { font-family: var(--secondary-font); font-size: 14px; letter-spacing: 0.05em; color: var(--ink); line-height: 1.4; }
+
+  /* MEDIA ITEMS */
+  .media-item { display: flex; flex-direction: column; gap: 12px; width: 100%; min-width: 0; container-type: inline-size; }
+  .video-container { width: 100%; aspect-ratio: 16/9; border-radius: 24px; overflow: hidden; background: transparent; border: none; box-shadow: none; position: relative; }
+  .video-container--square { aspect-ratio: 1 / 1 !important; }
+  .no-radius, .no-radius video, .no-radius img, .no-radius iframe { border-radius: 0 !important; }
+  .media-grid--auto .video-container { aspect-ratio: auto; height: 100%; }
+  .video-container iframe { width: 100%; height: 100%; border: none; border-radius: 24px; display: block; object-fit: cover; }
+  .video-container video { width: 100%; height: auto; border-radius: 24px; display: block; object-fit: contain; background: transparent; }
+  
+  .media-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px; align-items: start; }
+  .media-grid--three { grid-template-columns: repeat(3, 1fr); }
+  .media-grid--auto { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  @media(max-width:700px){.media-grid, .media-grid--three, .media-grid--auto{grid-template-columns:1fr;}}
+  
+  .media-image { position: relative; border-radius: 20px; overflow: hidden; line-height: 0; background: transparent; }
+  .media-image img { width: 100%; height: auto; display: block; border-radius: 20px; }
+  .media-caption { font-family: var(--secondary-font); font-size: clamp(7px, 3.8cqi, 13px); letter-spacing: 0.1em; opacity: 0.6; text-transform: uppercase; color: var(--ink); line-height: 1.4; padding: 0 4px; white-space: nowrap; max-width: 100%; display: block; }
+
+  .press-section { margin-top: 24px; border-top: 1px solid var(--glass-edge); padding-top: 40px; margin-bottom: 20px; }
+  .press-title { font-family: var(--secondary-font); font-weight: 700; font-size: 11px; letter-spacing: 0.2em; opacity: 0.3; text-transform: uppercase; margin-bottom: 24px; }
+  .press-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 60px; }
+  @media(max-width:1000px){.press-grid{grid-template-columns: repeat(2, 1fr);}}
+  @media(max-width:600px){.press-grid{grid-template-columns: 1fr;}}
+  
+  .press-item { text-decoration: none; color: inherit; display: flex; align-items: center; justify-content: flex-start; font-family: var(--secondary-font); font-size: 12px; letter-spacing: 0.02em; opacity: 0.6; text-transform: uppercase; line-height: 1.4; transition: all 0.3s ease; width: 100%; overflow: hidden; }
+  .press-item span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; }
+  .press-item b { color: var(--ink); opacity: 1; }
+  a.press-item:hover { opacity: 1; color: var(--ink); }
+  a.press-item::after { content: '↗'; flex-shrink: 0; display: inline-block; font-size: 11px; opacity: 0; transform: translateX(-4px); transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); margin-left: 6px; }
+  a.press-item:hover::after { opacity: 1; transform: translateX(0); }
+
+  footer { padding-top:20px; border-top: var(--footer-border); display:flex; justify-content:flex-end; font-family: var(--secondary-font); font-weight: 400; font-size: 10px; letter-spacing: 0.1em; color: var(--ink); opacity: 0.4; mix-blend-mode: var(--blend-mode); }
+</style>
+</head>
+<body>
+
+<div class="crt-scanlines"></div><div class="crt-vignette"></div><div class="crt-noise"></div>
+<canvas id="fluid-canvas"></canvas>
+
+<div id="crt-wrapper">
+  <header>
+    <div id="main-wordmark" class="wordmark">CRAIG KUZNIK NELSON</div>
+    <div class="header-right">
+      <div class="meta-tag">CREATIVE DIRECTOR</div>
+    </div>
+  </header>
+
+  <div class="controls-bar">
+    <div class="controls-left" style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap;">
+      <div id="view-btn" class="view-switch" aria-label="Toggle List/Gallery View">
+        <div class="toggle-knob">
+          <svg class="switch-icon icon-gallery" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+          <svg class="switch-icon icon-list" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-item"><div class="custom-dropdown" id="dropdown-medium"><div class="dropdown-trigger">MEDIUM</div><div class="dropdown-menu"><div class="dropdown-option is-selected" data-value="all">ALL</div><div class="dropdown-option" data-value="film">Film</div><div class="dropdown-option" data-value="digital">Digital</div><div class="dropdown-option" data-value="social">Social</div><div class="dropdown-option" data-value="experiential">Experiential</div><div class="dropdown-option" data-value="e-commerce">E-Commerce</div><div class="dropdown-option" data-value="ooh">OOH</div><div class="dropdown-option" data-value="print">Print</div></div></div></div>
+        <div class="filter-item"><div class="custom-dropdown" id="dropdown-category"><div class="dropdown-trigger">CATEGORY</div><div class="dropdown-menu"><div class="dropdown-option is-selected" data-value="all">ALL</div><div class="dropdown-option" data-value="finance">Finance</div><div class="dropdown-option" data-value="tech">Tech</div><div class="dropdown-option" data-value="sports">Sports</div><div class="dropdown-option" data-value="automotive">Automotive</div><div class="dropdown-option" data-value="lifestyle">Lifestyle</div><div class="dropdown-option" data-value="personal">Personal</div></div></div></div>
+      </div>
+    </div>
+    
+    <div id="theme-btn" class="theme-switch" aria-label="Toggle Theme">
+      <div class="toggle-knob">
+        <svg class="switch-icon icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="switch-icon icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+      </div>
+    </div>
+  </div>
+
+  <main><section id="project-grid" class="grid-layout">
+    
+    <!-- 1. WELLS FARGO -->
+    <div class="tile" data-medium="film digital print ooh" data-category="finance">
+      <video class="tile-video" autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/wellsfargo_thumbnail.webm"></video>
+      <div class="tile-glow"></div><div class="tile-glare"></div><div class="tile-frame"></div><div class="tile-specular"></div>
+      <div class="close-btn"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>
+      <div class="tile-label"><div class="label-main">Wells Fargo</div><div class="label-sub">Re-Established</div></div>
+      <div class="detail-view">
+        <div class="detail-header"><div class="detail-eyebrow">Wells Fargo</div><div class="detail-title">Re-Established</div></div>
+        <div class="detail-body">
+          <div class="detail-desc">
+            In the wake of multiple scandals, Wells Fargo needed to acknowledge what happened while charting a course for the future. With a <b>164-year history built on trust</b>&#8212;their biggest differentiator among other banks&#8212;we came up with a unique way to communicate this re-commitment to customers: <b>Established 1852. Re-Established 2018.</b>
+            <br><br>
+            The 360 campaign features TV, Print, OOH, Radio, Digital & Social. We followed up the initial apology work with product spots that compare their new customer-focused offerings to heroic moments from their past. Each f&#x200C;ilm ended with the same promise to customers: <b>"It's a new day at Wells Fargo, but it's a lot like our f&#x200C;irst day."</b>
+          </div>
+          <div class="detail-sidebar">
+            <div class="stat-group">
+              <div class="stat-item"><div class="stat-val">+36PT</div><div class="stat-label">Lift in brand favorability</div></div>
+              <div class="stat-item"><div class="stat-val">#1</div><div class="stat-label">Trending ad on social</div></div>
+              <div class="stat-item"><div class="stat-val">100%+</div><div class="stat-label">Improvement in brand sentiment</div></div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/270298076?h=742e05b08a&title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><div class="media-caption">Established 1852 Re-Established 2018</div></div>
+        
+        <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/280981904?h=9ad790e796&title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe></div><div class="media-caption">Agent Beakman - Suspicious Card Activity Alerts</div></div>
+        <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/291223553?h=4b96e5e0da&title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe></div><div class="media-caption">1906 San Francisco Earthquake - Overdraft Rewind</div></div>
+        
+        <div class="media-grid">
+          <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/291223545?h=3e13f89ae9&title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe></div><div class="media-caption">Pony Bob - Apple Business Chat</div></div>
+          <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/277206925?h=9f66183073&title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe></div><div class="media-caption">Community Service</div></div>
+        </div>
+
+        <div class="media-grid">
+          <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/309159196?h=1e8c74decc&title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe></div><div class="media-caption">Case Study</div></div>
+          <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/350390979?h=28f0e2c781&title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><div class="media-caption">The Campaign Even Became A Jeopardy Answer</div></div>
+        </div>
+
+        <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/2079b3d6-26f6-4b11-a77e-17f39e0a9b12/re-established_newspaper.png" alt="Re-Established newspaper"></div><div class="media-caption">NYT Advertorial</div></div>
+
+        <div class="media-grid">
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1679875669503-OUCD8G1FAL9LQV5FFR6C/re-est_union.jpeg"></div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1679875668714-LIEJEU2Y1DCKMRFZ56X9/re-est_union2.jpeg"></div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1679875670353-W38H2SBHCJEK2LKZUD7V/re-est_fulton.jpeg"></div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1679875669554-QOTFX3OKJYNMGM9UX99C/re-est_fulton2.jpeg"></div></div>
+        </div>
+
+        <div class="press-section">
+          <div class="press-title">Press</div>
+          <div class="press-grid">
+            <a href="https://www.forbes.com/sites/robertlenzner/2018/06/29/wells-fargo-stages-a-reputation-comeback-can-it-convince-the-fed-its-changed/#50e3885aa15a" target="_blank" class="press-item"><span><b>Forbes:</b> Wells Fargo stages a reputation comeback</span></a>
+            <a href="https://www.cnbc.com/2018/10/12/wells-fargo-earnings-q3-2018.html" target="_blank" class="press-item"><span><b>CNBC:</b> Wells Fargo's third quarter revenue tops expectations amid bank revamp</span></a>
+            <a href="https://www.foxbusiness.com/markets/warren-buffett-lauds-wells-fargo-as-it-launches-brand-campaign" target="_blank" class="press-item"><span><b>Fox Business:</b> Warren Buffett lauds Wells Fargo as it launches brand campaign</span></a>
+            <a href="https://www.naplesnews.com/story/news/columnists/brent-batten/2018/06/05/brent-batten-more-companies-should-fess-up-over-airwaves/669307002/" target="_blank" class="press-item"><span><b>Naples Daily News:</b> More companies should fess up over the airwaves</span></a>
+            <a href="https://www.inc.com/amy-george/what-do-wells-fargo-facebook-have-in-common-they-know-saying-sorry-is-always-a-good-idea.html" target="_blank" class="press-item"><span><b>Inc:</b> Saying sorry is always a good idea</span></a>
+            <a href="https://www.bloomberg.com/news/articles/2018-05-18/wells-fargo-is-still-chasing-the-clean-slate-its-ads-predict" target="_blank" class="press-item"><span><b>Bloomberg:</b> Wells Fargo is chasing the clean slate its ads predict</span></a>
+            <a href="http://spectrumlocalnews.com/nc/charlotte/news/2018/05/08/in-wake-of-scandals--wells-fargo-launches-campaign-to-promote-improvements" target="_blank" class="press-item"><span><b>Spectrum News:</b> In wake of scandals, Wells Fargo promotes improvements</span></a>
+            <a href="https://www.vanityfair.com/hollywood/2018/06/roseanne-abc-facebook-apology" target="_blank" class="press-item"><span><b>Vanity Fair:</b> The art of being a corporation with feelings</span></a>
+            <a href="https://www.adweek.com/brand-marketing/latest-wells-fargo-snafu-is-a-great-example-of-the-changes-its-ad-campaign-touts-according-to-cmo/" target="_blank" class="press-item"><span><b>Adweek:</b> Latest Wells Fargo snafu is a great example of the changes its ad campaign touts</span></a>
+            <a href="https://www.bloomberg.com/news/videos/2018-05-21/wells-fargo-ceo-on-new-ad-campaign-and-fed-policy-video" target="_blank" class="press-item"><span><b>Bloomberg:</b> Wells Fargo CEO on new ad campaign, Fed policy and the bank's future</span></a>
+            <a href="http://money.cnn.com/2018/05/17/news/companies/facebook-uber-wells-fargo-commercials/index.html" target="_blank" class="press-item"><span><b>CNN Money:</b> The strategy behind 3 corporate apology ads</span></a>
+            <a href="https://www.washingtonpost.com/news/powerpost/paloma/the-finance-202/2018/05/08/the-finance-202-good-news-on-the-economy-may-not-be-a-result-of-gop-tax-cuts/5af0ffb430fb042db57973a0/" target="_blank" class="press-item"><span><b>Washington Post:</b> Wells Fargo tries image rehab</span></a>
+            <a href="https://www.bloomberg.com/news/articles/2018-06-13/wells-fargo-customers-are-as-loyal-as-before-scandal-cfo-says" target="_blank" class="press-item"><span><b>Bloomberg:</b> Wells Fargo customers are as loyal as before scandal</span></a>
+            <a href="https://www.rollingstone.com/politics/features/wells-fargo-apology-ad-w521172" target="_blank" class="press-item"><span><b>Rolling Stone:</b> An ode to the corporate apology</span></a>
+            <a href="https://www.wsj.com/articles/im-sorry-gets-more-expensive-for-wells-uber-and-facebook-1527685200" target="_blank" class="press-item"><span><b>WSJ:</b> "I'm Sorry" gets more expensive for Wells</span></a>
+            <a href="http://www.latimes.com/business/la-fi-wells-fargo-ad-campaign-20180509-story.html" target="_blank" class="press-item"><span><b>LA Times:</b> Wells Fargo launches ad campaign to leave accounts scandal behind</span></a>
+            <a href="https://www.sfchronicle.com/business/article/Saying-sorry-is-hard-to-do-for-Uber-Facebook-12945281.php" target="_blank" class="press-item"><span><b>SF Chronicle:</b> Saying sorry is hard to do</span></a>
+            <a href="https://wersm.com/this-week-the-10-most-talked-about-tv-ads-on-social-11/" target="_blank" class="press-item"><span><b>WE R SM:</b> This Week: The 10 most talked about TV ads on social (#2)</span></a>
+            <a href="http://www.charlotteobserver.com/news/business/banking/article210615069.html" target="_blank" class="press-item"><span><b>Charlotte Observer:</b> Wells Fargo knows customers are still frustrated</span></a>
+            <a href="https://www.campaignlive.com/article/wells-fargo-faces-own-demons-new-earning-back-trust-spot/1463989" target="_blank" class="press-item"><span><b>Campaign Live:</b> Wells Fargo faces own demons in new 'Earning Back Your Trust' spot</span></a>
+            <a href="http://www.omaha.com/money/consumer/ahead-of-meeting-with-investors-wells-fargo-launches-new-push/article_326e828c-8879-5d4b-ad5d-f9177924bb41.html" target="_blank" class="press-item"><span><b>Omaha World Herald:</b> Wells Fargo launches new push to fix its image</span></a>
+            <a href="http://www.bakersfield.com/ap/news/wells-fargo-launches-re-established-a-new-brand-campaign/article_47c2ba4b-b150-5697-80ae-648bd5375309.html" target="_blank" class="press-item"><span><b>Bakersfield.com:</b> Wells Fargo launches 'Re-Established,' a new brand campaign</span></a>
+            <a href="http://www.nwaonline.com/news/2018/may/08/wells-fargo-debuts-ad-campaign-focused-/?business-national" target="_blank" class="press-item"><span><b>NW Arkansas Democrat Gazette:</b> Wells Fargo debuts ad campaign focused on regaining trust</span></a>
+            <a href="https://www.cnet.com/news/uber-and-facebook-ads-aim-to-counter-avalanche-of-smear/" target="_blank" class="press-item"><span><b>CNET:</b> Ads aim to counter 'avalanche of smear'</span></a>
+            <a href="https://www.sfgate.com/technology/article/apology-ads-Uber-Facebook-Wells-Fargo-commercial-12922147.php" target="_blank" class="press-item"><span><b>SF Gate:</b> What's up with the apology TV ads?</span></a>
+            <a href="http://minnesota.cbslocal.com/video/3871387-whats-up-with-those-apology-ads/" target="_blank" class="press-item"><span><b>CBS:</b> What's up with those 'apology ads'?</span></a>
+            <a href="https://www.fastcompany.com/40574083/facebook-uber-wells-fargo-and-the-new-wave-of-apology-ads" target="_blank" class="press-item"><span><b>Fast Company:</b> The new wave of apology ads</span></a>
+            <a href="https://www.yahoo.com/news/att-facebook-corporate-apology-tour-full-swing-203445227.html" target="_blank" class="press-item"><span><b>Yahoo News:</b> The corporate apology tour is in full swing</span></a>
+            <a href="http://www.mintel.com/blog/finance-market-news/wells-fargo-looks-to-win-back-consumer-trust" target="_blank" class="press-item"><span><b>Mintel:</b> Wells Fargo looks to win back consumer trust</span></a>
+            <a href="https://www.impactbnd.com/blog/brand-video-apologies-facebook-wells-fargo-uber" target="_blank" class="press-item"><span><b>Impact:</b> "Sorry, we screwed up"</span></a>
+            <a href="http://www.stltoday.com/business/columns/david-nicklaus/wells-fargo-ceo-emphasizes-honesty-in-wake-of-scandals/article_c9a05cda-49db-57de-8a03-014c51aeb9be.html" target="_blank" class="press-item"><span><b>St. Louis Post:</b> Wells Fargo CEO emphasizes honesty in wake of scandals</span></a>
+            <a href="https://247wallst.com/banking-finance/2018/05/09/well-fargo-renews-its-commitment-to-you-after-rip-offs/" target="_blank" class="press-item"><span><b>24/7 Wall St:</b> Wells Fargo renews its commitment to you</span></a>
+            <a href="http://www.charlotteobserver.com/opinion/opn-columns-blogs/article211725619.html" target="_blank" class="press-item"><span><b>Charlotte Observer:</b> A ranking of the apology commercials</span></a>
+            <a href="https://www.wallstreetoasis.com/forums/were-sorry" target="_blank" class="press-item"><span><b>Wall Street Oasis:</b> Rate these apology ads</span></a>
+            <a href="https://www.esquire.com/news-politics/politics/a20734316/wells-fargo-pr-campaign/" target="_blank" class="press-item"><span><b>Esquire:</b> Wells Fargo's comeback PR campaign</span></a>
+            <a href="https://www.forbes.com/sites/tanyatarr/2018/05/29/how-starbucks-and-other-major-corporations-are-negotiating-very-public-apologies/#7ca71e8f47ba" target="_blank" class="press-item"><span><b>Forbes:</b> How major corporations are negotiating very public apologies</span></a>
+            <a href="https://www.pymnts.com/news/banking/2018/wells-fargo-marketing-campaign/" target="_blank" class="press-item"><span><b>PYMNTS.com:</b> Wells Fargo launches new marketing campaign aimed at rebuilding trust</span></a>
+            <a href="http://adage.com/article/hot-spots/watch-tv-ads-geico-wells-fargo-dos-equis/313404/" target="_blank" class="press-item"><span><b>Ad Age:</b> Watch the newest ad on TV from Wells Fargo</span></a>
+            <a href="http://adage.com/article/cmo-strategy/brand-mascots-racist-sexist/313442/" target="_blank" class="press-item"><span><b>Marketer's Brief:</b> Trust</span></a>
+            <a href="https://www.adsoftheworld.com/media/film/wells_fargo_trust" target="_blank" class="press-item"><span><b>Ads of the World:</b> Trust</span></a>
+            <a href="https://www.underconsideration.com/brandnew/archives/wells_fargo_mea_culpa.php" target="_blank" class="press-item"><span><b>Brand New:</b> Wells Fargo: mea culpa</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 2. RINGCENTRAL -->
+    <div class="tile" data-medium="digital print ooh film social" data-category="tech">
+      <video class="tile-video" autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/ringcentral_thumbnail.webm"></video>
+      <div class="tile-glow"></div><div class="tile-glare"></div><div class="tile-frame"></div><div class="tile-specular"></div><div class="tile-refraction"></div>
+      <div class="close-btn"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>
+      <div class="tile-label"><div class="label-main">RingCentral</div><div class="label-sub">Zak & Zach</div></div>
+      <div class="detail-view">
+        <div class="detail-header">
+          <div class="detail-eyebrow">RingCentral</div>
+          <div class="detail-title">Zak & Zach</div>
+        </div>
+        <div class="detail-body">
+          <div class="detail-desc">
+            RingCentral, a major competitor to Zoom, Slack, Google and Microsoft Teams, came to us with an awareness problem. They've been a communications leader since the 90s, but they don't have the same name recognition of other brands in the category. Their previous advertising focused solely on product features with a typical B2B approach, so they wanted to change things up to be more consumer-friendly. Afterall, IT Decision Makers are people, too.
+            <br><br>
+            <b>Enter: Zak & Zach.</b> Twin spokesmen who travel through time and space to save the world with simpler communication. Why twins? Because if there were only one of them, they'd be talking to themself. Our dynamic duo are played by the immensely talented comedian <a href="https://morganjay.com" target="_blank" style="color:inherit;">Morgan Jay</a>, who I also worked with on the short film <i>Sharkman</i>.
+          </div>
+        </div>
+        
+        <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/709121299?h=512baf6fad&title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe></div><div class="media-caption">Caesar :30</div></div>
+        <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/709121369?h=0c81c8cdb2&title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe></div><div class="media-caption">High Noon :30</div></div>
+
+        <div class="media-grid">
+          <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/709121280?h=aa1431d61d&title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe></div><div class="media-caption">Caesar :15</div></div>
+          <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/709121344?h=3292f12b5f&title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe></div><div class="media-caption">High Noon :15</div></div>
+          <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/709121253?h=bcb53d258e&title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe></div><div class="media-caption">Caesar :06</div></div>
+          <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/709121324?h=8ebdf8e2aa&title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe></div><div class="media-caption">High Noon :06</div></div>
+        </div>
+
+        <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/84e794e3-4b7c-42a6-9d1c-9ede6d22903f/RC_WSJ.png" alt="Print // WSJ"></div></div>
+
+        <div class="media-grid">
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680569683677-01B4AWD5S4A0RTWCORA8/Billboard.png" alt="OOH // Billboard"></div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680569685581-RM0ZBIY4TU91KRBVKVL7/BusShelter.png" alt="OOH // Bus Shelter"></div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680569685519-5LL5WU4UQAM63H6KFRHI/UrbanPanel.png" alt="OOH // Urban Panel"></div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680569683642-16ER8P9HSYINMO36YDVW/Airport.png" alt="OOH // Airport"></div></div>
+        </div>
+
+        <div class="media-grid media-grid--auto">
+          <div class="media-item no-radius"><div class="video-container no-radius"><video autoplay loop muted playsinline src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680569838223-4L709F4VN71QW8BCIRCB/Clouds.webm" poster="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680569838223-4L709F4VN71QW8BCIRCB/Clouds.gif"></video></div></div>
+          <div class="media-item no-radius"><div class="video-container no-radius"><video autoplay loop muted playsinline src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680569838500-OHNV2PR3YDXGIYW22LRQ/Growth.webm" poster="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680569838500-OHNV2PR3YDXGIYW22LRQ/Growth.gif"></video></div></div>
+          <div class="media-item no-radius"><div class="video-container no-radius"><video autoplay loop muted playsinline src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680569836475-MFR8MPWB7G79PH92CUOR/Juggling.webm" poster="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680569836475-MFR8MPWB7G79PH92CUOR/Juggling.gif"></video></div></div>
+          <div class="media-item no-radius"><div class="video-container no-radius"><video autoplay loop muted playsinline src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680569836374-R2GRSPXZB6DFXGU788G0/Customers.webm" poster="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680569836374-R2GRSPXZB6DFXGU788G0/Customers.gif"></video></div></div>
+          <div class="media-item no-radius"><div class="video-container no-radius"><video autoplay loop muted playsinline src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680570075824-EXPI14UBZM8I38SXVWOA/SpaDay.webm" poster="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680570075824-EXPI14UBZM8I38SXVWOA/SpaDay.gif"></video></div></div>
+          <div class="media-item no-radius"><div class="video-container no-radius"><video autoplay loop muted playsinline src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680570073652-NA5F1XJJ0TR998PUX9IU/PickMeUp.webm" poster="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680570073652-NA5F1XJJ0TR998PUX9IU/PickMeUp.gif"></video></div></div>
+          <div class="media-item no-radius"><div class="video-container no-radius"><video autoplay loop muted playsinline src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680570075731-AEP7VGT64MJBVMEE9OJX/Yoga.webm" poster="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680570075731-AEP7VGT64MJBVMEE9OJX/Yoga.gif"></video></div></div>
+          <div class="media-item no-radius"><div class="video-container no-radius"><video autoplay loop muted playsinline src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680570073789-V3AMMDVA1T3WC870SZ65/Dance.webm" poster="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680570073789-V3AMMDVA1T3WC870SZ65/Dance.gif"></video></div></div>
+        </div>
+
+        <div class="press-section">
+          <div class="press-title">Press</div>
+          <div class="press-grid">
+            <a href="https://adage.com/article/hot-spots/watch-newest-commercials-mercedes-benz-att-ringcentral-and-more/2410926" target="_blank" class="press-item"><span><b>Ad Age:</b> Watch the newest commercials from RingCentral</span></a>
+            <a href="https://www.davidreviews.com/work/2022/RingCentral_Caesar/" target="_blank" class="press-item"><span><b>David Reviews:</b> RingCentral 'Caesar'</span></a>
+            <a href="https://commercial-song.net/2022/04/ringcentral-julius-caesar-brutus-twins-commercial-feat-morgan-jay/" target="_blank" class="press-item"><span><b>Commercial Songs:</b> RingCentral spokestwins thwart Brutus' plans to assassinate Caesar</span></a>
+            <a href="https://craigkuzniknelson.com/work/ringcentral/index.html" target="_blank" class="press-item"><span><b>All TV Spots:</b> RingCentral's Zak & Zach go toe to toe with outlaws and a donkey</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. ADIDAS X MLS -->
+    <div class="tile" data-medium="experiential social" data-category="sports lifestyle">
+      <video class="tile-video" autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/adidas_thumbnail.webm"></video>
+      <div class="tile-glow"></div><div class="tile-glare"></div><div class="tile-frame"></div><div class="tile-specular"></div><div class="tile-refraction"></div>
+      <div class="close-btn"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>
+      <div class="tile-label"><div class="label-main">Adidas x MLS</div><div class="label-sub">Jersey Reveal</div></div>
+      <div class="detail-view">
+        <div class="detail-header"><div class="detail-eyebrow">Adidas x MLS</div><div class="detail-title">Real Knows Real</div></div>
+        <div class="detail-body">
+          <div class="detail-desc">
+            MLS fandom is unlike that of any other American sport. Having been an underdog and challenger brand since its launch in 1996, the community around it is all about being in-the-know, with a cult-like enthusiasm for their respective teams.
+            <br><br>
+            So, for the launch of the 2023 MLS jerseys, Adidas wanted to celebrate and reward these insiders and fans with a campaign just for them: <b>Real Knows Real.</b>
+            <br><br>
+            The activation included placing sculptures with stripped-down symbols of MLS teams in key markets that tested each city's fandom and rewarded supporters with prizes like a personalized '23 jersey and custom team-centric patches. The campaign also extended into online teasers and jersey leaks across all 29 teams, as well as with retail executions online and in-store.
+          </div>
+          <div class="detail-sidebar">
+            <div class="stat-group">
+              <div class="stat-item"><div class="stat-val">35M+</div><div class="stat-label">Impressions</div></div>
+              <div class="stat-item"><div class="stat-val">+300%</div><div class="stat-label">Increase in jersey sales</div></div>
+              <div class="stat-item"><div class="stat-val">+60%</div><div class="stat-label">Social conversation</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="media-item">
+          <div class="video-container"><iframe src="https://player.vimeo.com/video/812068117?title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
+          <div class="media-caption">Adidas MLS - Real Knows Real - 2023 Jersey Launch Activation</div>
+        </div>
+        <div class="media-item">
+          <div class="video-container"><iframe src="https://player.vimeo.com/video/893443774?title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
+          <div class="media-caption">Adidas MLS - Real Knows Real - Case Study</div>
+        </div>
+        <div class="media-grid media-grid--three">
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/fb59bee9-81bb-4ed0-9e31-661eb0e1a1ff/NewYork_Final.png" alt="New York Red Bulls - Classic Checker Taxi"></div><div class="media-caption">New York Red Bulls - Classic Checker Taxi</div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/dcf05a2f-9a7d-4cb2-a382-9de5c5461e96/Austin_Final.png" alt="Austin FC - Vintage Airstream"></div><div class="media-caption">Austin FC - Vintage Airstream</div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/18e99757-0500-49b8-a42d-554af8d21d7f/StLouis_Final.png" alt="St Louis CITY FC - Arch Football"></div><div class="media-caption">St Louis CITY FC - Arch Football</div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/b5dd9a52-2cab-438c-9939-23b03341d76a/Atlanta_Final.png" alt="Atlanta United FC - Golden Spike"></div><div class="media-caption">Atlanta United FC - Golden Spike</div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/596b6d8d-c371-4db0-9f98-da3cdc754239/Seattle_FinalAlt.jpg" alt="Seattle Sounders FC - Bruce Lee Dragon"></div><div class="media-caption">Seattle Sounders FC - Bruce Lee Dragon</div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/4e9d93fc-61ae-45b8-b1e1-af4a9b9ecc0b/LA_Final.png" alt="LAFC - Angel Wings"></div><div class="media-caption">LAFC - Angel Wings</div></div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 4. SCHWAB -->
+    <div class="tile" data-medium="film" data-category="finance">
+      <video class="tile-video" autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/schwab_thumbnail.webm"></video>
+      <div class="tile-glow"></div><div class="tile-glare"></div><div class="tile-frame"></div><div class="tile-specular"></div><div class="tile-refraction"></div>
+      <div class="close-btn"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>
+      <div class="tile-label"><div class="label-main">Schwab</div><div class="label-sub">Carl the Broker</div></div>
+      <div class="detail-view">
+        <div class="detail-header"><div class="detail-eyebrow">Charles Schwab</div><div class="detail-title">Meet Carl</div></div>
+        <div class="detail-body">
+          <div class="detail-desc">
+            What better way to demonstrate Schwab's best-in-class financial planning than through the eyes of their envious competition? <b>Meet Carl, the world's worst financial advisor.</b>
+          </div>
+          <div class="detail-sidebar">
+            <div class="stat-group">
+              <div class="stat-item"><div class="stat-val">+27PT</div><div class="stat-label">Lift in consideration</div></div>
+              <div class="stat-item"><div class="stat-val">191%</div><div class="stat-label">Increase in new accounts</div></div>
+              <div class="stat-item"><div class="stat-val">+24%</div><div class="stat-label">YoY growth in total assets</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="media-item">
+          <div class="video-container"><iframe src="https://player.vimeo.com/video/622149487?title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
+          <div class="media-caption">Carl Has A Plan :30</div>
+        </div>
+        <div class="media-item">
+          <div class="video-container"><iframe src="https://player.vimeo.com/video/622149572?title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
+          <div class="media-caption">Former Broker, Carl :30</div>
+        </div>
+        <div class="media-grid">
+          <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/622157002?title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><div class="media-caption">Not Again :06</div></div>
+          <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/622157564?title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><div class="media-caption">Compliments :06</div></div>
+          <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/622157263?title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><div class="media-caption">Overheard :06</div></div>
+          <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/622157747?title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><div class="media-caption">Eyes on Carl :06</div></div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 5. HONDA DISTRACTED DRIVING -->
+    <div class="tile" data-medium="film print social digital" data-category="automotive">
+      <video class="tile-video" autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/distracteddriving_thumbnail.webm"></video>
+      <div class="tile-glow"></div><div class="tile-glare"></div><div class="tile-frame"></div><div class="tile-specular"></div><div class="tile-refraction"></div>
+      <div class="close-btn"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>
+      <div class="tile-label"><div class="label-main">Honda</div><div class="label-sub">Distracted Driving</div></div>
+      <div class="detail-view">
+        <div class="detail-header"><div class="detail-eyebrow">Honda</div><div class="detail-title">Distracted Driving</div></div>
+        <div class="detail-body">
+          <div class="detail-desc">
+            For Distracted Driving Awareness Month Honda wanted to create a campaign that avoided the usual graphic nature of driving PSAs&#8212;while still establishing an emotional connection and jarring reaction from viewers.
+            <br><br>
+            The campaign featured a long-form film, static print assets, and short-form animations.
+          </div>
+          <div class="detail-sidebar">
+            <div class="stat-group">
+              <div class="stat-item"><div class="stat-val">1.5M+</div><div class="stat-label">Organic views</div></div>
+              <div class="stat-item"><div class="stat-val">#1</div><div class="stat-label">Post on Reddit</div></div>
+              <div class="stat-item"><div class="stat-val">$190K+</div><div class="stat-label">In earned media</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="media-item">
+          <div class="video-container"><iframe src="https://player.vimeo.com/video/179979838?title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
+        </div>
+        <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1682224618796-YKBN8FU48HYKQVWWSGAG/DDFlying.png" alt="Windshield - Print Ad"></div></div>
+        <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1682224676800-A4CHN88RQU0R835GS9YQ/DDHeadOn.png" alt="Head On - Print Ad"></div></div>
+        <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1682224764781-AX8KX2W3M0GYPU75R225/DDRearEnd.png" alt="Rear End - Print Ad"></div></div>
+        <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/093bd049-b8fc-4dc3-9c59-6b598a663cdc/ddlockscreen.png" alt="Phone Lock Screen Reminder"></div></div>
+        <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/cd0cc553-d52f-4991-acdd-1546885afabd/ddwebsite.png" alt="Honda Safety Website"></div></div>
+      </div>
+    </div>
+    
+    <!-- 6. WARRIORS -->
+    <div class="tile" data-medium="experiential print film" data-category="sports">
+      <video class="tile-video" autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/warriors_thumbnail.webm"></video>
+      <div class="tile-glow"></div><div class="tile-glare"></div><div class="tile-frame"></div><div class="tile-specular"></div><div class="tile-refraction"></div>
+      <div class="close-btn"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>
+      <div class="tile-label"><div class="label-main">Warriors</div><div class="label-sub">The Town Jersey</div></div>
+      <div class="detail-view">
+        <div class="detail-header"><div class="detail-eyebrow">Golden State Warriors</div><div class="detail-title">The Town</div></div>
+        <div class="detail-body">
+          <div class="detail-desc">
+            In 2019 the Warriors played their last season in Oakland before moving across the bay to San Francisco. To honor the city they've called home for 46 years&#8212;but never worn on their chests&#8212;they released <b>The Town</b> statement jersey. For the release we made custom kits to give to people important to the team and community, playing off of the team's <i>Strength in Numbers</i> slogan with a series of <b>Our Strength Comes From You</b> videos.
+            <br><br>
+            We partnered with local retailer <a href="https://www.oaklandish.com" target="_blank" style="color:inherit;"><b>Oaklandish</b></a> to create the kits and package everything together. Each one included personalized jerseys and local goods from Oakland. We also designed a book to go in the kits chronicling the team's 46 years in Oakland, divided into chapters based on past jersey designs ending with <b>The Town</b> jersey.
+          </div>
+        </div>
+        <div class="media-item">
+          <div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/fe0c88b1-5184-42e0-a3e0-764ebae1e64c/TheKit_Jersey.jpeg" alt="The Town Jersey Kit"></div>
+          <div class="media-caption">The Town Jersey Kit</div>
+        </div>
+        <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/270893522?title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><div class="media-caption">Our Strength Comes From You: Marcus Hoffman</div></div>
+        <div class="media-grid">
+          <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/270893560?title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><div class="media-caption">Our Strength Comes From You: Tanya Holland</div></div>
+          <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/270893494?title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><div class="media-caption">Our Strength Comes From You: Calvester Stanley</div></div>
+        </div>
+        
+        <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/0a725150-33a7-4b88-a5d8-3fd281e7aa34/3_0004_Poster%26Cards.png" alt="Poster & Retro Player Cards"></div><div class="media-caption">Poster & Retro Player Cards</div></div>
+        <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680729844932-8VGW694N0CGWVZH2N36O/1_0000_Cover.png" alt="The Town Book Cover"></div><div class="media-caption">The Town Book</div></div>
+        
+        <div class="media-grid">
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680729844903-P6CLSBSSN55N3LSUTVCJ/1.png?format=2500w" alt="Page 1"></div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680729843147-ARZ809BLNSV7TKNS8CO0/2.png" alt="Page 2"></div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680729843005-UDGHM17G9U482APW3QDF/3.png" alt="Page 3"></div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680729833872-PUUG68C8N5004KAG6PS2/4.png" alt="Page 4"></div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680729833833-KM0CI2AH58VDL8EBXOHF/5.png" alt="Page 5"></div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680729835126-DVBLJE4RPPRUGBBMKPH9/6.png" alt="Page 6"></div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680729835097-ODMCVN982Z7A00OZP7L8/7.png" alt="Page 7"></div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680729836731-9Y3VOSJUUGBI7JJD9HKS/8.png" alt="Page 8"></div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680729836720-O9EL6V3AH5KZTC440HY6/9.png" alt="Page 9"></div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680729840417-YKZGJ3DFXY7CD6O2HJYN/10.png" alt="Page 10"></div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680729838991-SVG6EVNCEIW1LY0NMQV9/11.png" alt="Page 11"></div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680729840779-A5IPM4X14KV2FMSYR9KL/12.png" alt="Page 12"></div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680729841869-7XQPM8T6XX74DA3102NG/13.png" alt="Page 13"></div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1680729841929-V6XN0X4HOC5LM9XDBAAI/14.png" alt="Page 14"></div></div>
+        </div>
+
+        <div class="press-section">
+          <div class="press-title">Press & Awards</div>
+          <div class="press-grid">
+            <a href="https://www.thescore.com/s/4091179" target="_blank" class="press-item"><span><b>The Score:</b> Steve Kerr honored Marcus Huffman</span></a>
+            <a href="https://www.nba.com/warriors/news/warriors-win-three-emmy-awards" target="_blank" class="press-item"><span><b>NBA.com:</b> Warriors win 3 EMMY Awards</span></a>
+            <a href="http://www.eltaszone.com/golden-state-warriors-win-three-northern-california-emmy-awards/" target="_blank" class="press-item"><span><b>Eltas Zone:</b> Warriors win 3 EMMY Awards</span></a>
+            <a href="https://www.nba.com/warriors/news-blogs/golden-state-warriors-receive-seven-northern-california-emmy-award-nominations" target="_blank" class="press-item"><span><b>NBA.com:</b> Warriors receive 7 EMMY nominations</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 7. GREY GOOSE -->
+    <div class="tile" data-medium="digital experiential social" data-category="lifestyle">
+      <video class="tile-video" autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/greygoose_thumbnail.webm"></video>
+      <div class="tile-glow"></div><div class="tile-glare"></div><div class="tile-frame"></div><div class="tile-specular"></div><div class="tile-refraction"></div>
+      <div class="close-btn"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>
+      <div class="tile-label"><div class="label-main">Grey Goose</div><div class="label-sub">A.I.R. Ch&#226;teau x MSCHF</div></div>
+      <div class="detail-view">
+        <div class="detail-header"><div class="detail-eyebrow">Grey Goose</div><div class="detail-title">A.I.R. Ch&#226;teau</div></div>
+        <div class="detail-body">
+          <div class="detail-desc">
+            Grey Goose needed a fresh, culturally driven way to show up at events throughout the year&#8212;one that goes beyond the usual branded bar and offers a truly immersive experience. So this year at Art Basel, we partnered with the art collective MSCHF to introduce the first-ever A.I.R. (Artists In Residence) Ch&#226;teau.
+            <br><br>
+            The insight was that Art Basel had forgotten about the art and only focused on the parties. To help bring the art back to Art Basel, we created a multi-sensorial, exclusive artist-only retreat&#8212;offering a glacially smooth ascent above the chaos of the week.
+            <br><br>
+            The A.I.R. Ch&#226;teau also served as the official launch of Grey Goose Altius, the brand's newest ultra-premium vodka, crafted with water from the highest peaks of the French Alps. Guests experienced its unparalleled smoothness through bespoke cocktails by master mixologist Valentino Longo, alongside performances from Diplo, Francis Mercier, and Luciano Scalioni.
+          </div>
+        </div>
+        <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/1060323741?title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><div class="media-caption">Grey Goose A.I.R. Ch&#226;teau</div></div>
+        <div class="media-grid media-grid--three">
+          <div class="media-item"><div class="video-container video-container--square"><iframe src="https://player.vimeo.com/video/1060324674?title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><div class="media-caption">Cocktail Recipes</div></div>
+          <div class="media-item"><div class="video-container video-container--square"><iframe src="https://player.vimeo.com/video/1060324916?title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><div class="media-caption">Live Performances</div></div>
+          <div class="media-item"><div class="video-container video-container--square"><iframe src="https://player.vimeo.com/video/1060324800?title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><div class="media-caption">'Goosebump' How-To</div></div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 8. RED ROBIN -->
+    <div class="tile" data-medium="digital social experiential e-commerce" data-category="lifestyle">
+      <video class="tile-video" autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/redrobin_thumbnail.webm"></video>
+      <div class="tile-glow"></div><div class="tile-glare"></div><div class="tile-frame"></div><div class="tile-specular"></div><div class="tile-refraction"></div>
+      <div class="close-btn"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>
+      <div class="tile-label"><div class="label-main">Red Robin</div><div class="label-sub">Juicier Couture</div></div>
+      <div class="detail-view">
+        <div class="detail-header"><div class="detail-eyebrow">Red Robin x Juicy Couture</div><div class="detail-title">Juicier Couture</div></div>
+        <div class="detail-body">
+          <div class="detail-desc">
+            Red Robin recently overhauled their entire menu to bring customers bigger, better&#8212;and most importantly&#8212;<i>juicier</i> burgers. To announce this juicy upgrade to an iconic American burger we partnered with another nostalgic icon: <a href="https://www.instagram.com/juicycouture/" target="_blank" style="color:inherit;"><b>Juicy Couture</b></a>.
+            <br><br>
+            These limited-run <b>Juicier Couture</b> tracksuits were available on <a href="https://www.instagram.com/redrobinburgers/" target="_blank" style="color:inherit;">Red Robin's Instagram</a> store and launched just in time for Valentine's Day.
+          </div>
+        </div>
+        <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/925916933?title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><div class="media-caption">Red Robin x Juicy Couture</div></div>
+        <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/925918569?title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><div class="media-caption">Red Robin x Juicy Couture Teaser</div></div>
+      </div>
+    </div>
+    
+    <!-- 9. HONDA CIVIC -->
+    <div class="tile" data-medium="digital experiential social" data-category="automotive">
+      <video class="tile-video" autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/musicfromeveryangle_thumbnail.webm"></video>
+      <div class="tile-glow"></div><div class="tile-glare"></div><div class="tile-frame"></div><div class="tile-specular"></div><div class="tile-refraction"></div>
+      <div class="close-btn"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>
+      <div class="tile-label"><div class="label-main">Honda Civic</div><div class="label-sub">360&#176; Music Video</div></div>
+      <div class="detail-view">
+        <div class="detail-header"><div class="detail-eyebrow">Honda Civic</div><div class="detail-title">Music From Every Angle</div></div>
+        <div class="detail-body">
+          <div class="detail-desc">
+            To launch the 2016 Civic we wanted to pay homage to the musical heritage of Honda's flagship vehicle while highlighting its totally redesigned exterior. The campaign tagline was <i>Direct from our Imagination</i>, so we enlisted the help of a local up-and-coming (at the time) artist, <a href="https://www.mosessumney.com" target="_blank" style="color:inherit;"><b>Moses Sumney</b></a>, who creates music direct from <i>his imagination</i> using just his voice, hands, and in this case the all-new Civic.
+            <br><br>
+            The 360&#176; space and multiple versions of Moses performing give the viewer an entirely new way to interact with a music video and see exactly how each individual sound builds visually.
+          </div>
+        </div>
+        <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/709533669?title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><div class="media-caption">Honda Civic - Music From Every Angle feat. Moses Sumney</div></div>
+      </div>
+    </div>
+    
+    <!-- 10. UNI-BALL -->
+    <div class="tile" data-medium="film experiential social" data-category="lifestyle sports">
+      <video class="tile-video" autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/uniball_thumbnail.webm"></video>
+      <div class="tile-glow"></div><div class="tile-glare"></div><div class="tile-frame"></div><div class="tile-specular"></div><div class="tile-refraction"></div>
+      <div class="close-btn"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>
+      <div class="tile-label"><div class="label-main">Uni-ball</div><div class="label-sub">Signing Day</div></div>
+      <div class="detail-view">
+        <div class="detail-header"><div class="detail-eyebrow">Uni-ball x NCAA</div><div class="detail-title">Signing Day</div></div>
+        <div class="detail-body">
+          <div class="detail-desc">
+            Uni-ball wanted to extend their <i>Start Your Story</i> campaign for back to school, so we helped them partner with <a href="https://www.imgacademy.com" target="_blank" style="color:inherit;"><b>IMG Academy</b></a> to become <b>The Official Pen of National Signing Day.</b> Every year, senior high school athletes make their commitments to top colleges around the country in a high profile signing ceremony featured on local and national news. The campaign took advantage of NCAA student athletes finally being able to profit off of their Name, Image and Likeness (NIL).
+            <br><br>
+            For graduating seniors, Uni-ball handed out gift boxes with everything they need to make their freshmen year a success, including of course the full range of Uni-ball pens and POSCA markers. As part of their participation, Uni-ball branding was featured throughout the signing ceremonies and was even showcased on ESPN and CBS 247 Sports.
+          </div>
+        </div>
+        <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/816056427?title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><div class="media-caption">Uni-ball - National Signing Day</div></div>
+        <div class="media-grid">
+          <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/816056447?title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><div class="media-caption">IMG Academy x Uni-ball</div></div>
+          <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/816057665?title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><div class="media-caption">#UniSigningDay - Ellis Robinson IV Commits To Georgia</div></div>
+          <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/816071239?title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><div class="media-caption">Ellis Robinson IV on ESPN</div></div>
+          <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/816076541?title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><div class="media-caption">Ellis Robinson IV on CBS 247 Sports</div></div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 11. SLING TV -->
+    <div class="tile" data-medium="film" data-category="tech">
+      <video class="tile-video" autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/slingtv_thumbnail.webm"></video>
+      <div class="tile-glow"></div><div class="tile-glare"></div><div class="tile-frame"></div><div class="tile-specular"></div><div class="tile-refraction"></div>
+      <div class="close-btn"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>
+      <div class="tile-label"><div class="label-main">Sling TV</div><div class="label-sub">Watch Party</div></div>
+      <div class="detail-view">
+        <div class="detail-header"><div class="detail-eyebrow">Sling TV</div><div class="detail-title">Watch Party</div></div>
+        <div class="detail-body">
+          <div class="detail-desc">
+            There wasn't much to do in 2020 other than watch our favorite shows and sports, but because of COVID-19 we couldn't always do it with the ones we love.
+            <br><br>
+            To bring friends and family safely back together, Sling launched <i>Watch Party</i>, the only live TV streaming platform with a live video chat.
+          </div>
+        </div>
+        <div class="media-grid">
+          <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/514095121?title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><div class="media-caption">Morning Cartoons</div></div>
+          <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/514110844?title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><div class="media-caption">Pregame Ritual</div></div>
+          <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/514110790?title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><div class="media-caption">Bad Call (Basketball)</div></div>
+          <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/514110911?title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><div class="media-caption">Vuvuzela (Soccer)</div></div>
+          <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/514110960?title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><div class="media-caption">Old Jersey (Football)</div></div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 12. HONDA N600 -->
+    <div class="tile" data-medium="film social experiential" data-category="automotive">
+      <video class="tile-video" autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/serialone_thumbnail.webm"></video>
+      <div class="tile-glow"></div><div class="tile-glare"></div><div class="tile-frame"></div><div class="tile-specular"></div><div class="tile-refraction"></div>
+      <div class="close-btn"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>
+      <div class="tile-label"><div class="label-main">Honda N600</div><div class="label-sub">Serial One</div></div>
+      <div class="detail-view">
+        <div class="detail-header"><div class="detail-eyebrow">Honda N600</div><div class="detail-title">Serial One</div></div>
+        <div class="detail-body">
+          <div class="detail-desc">
+            It's not often that a company that's been around as long as Honda has the opportunity to connect with its past, but through some determination and luck the very first Honda imported to the United States, Serial #1, has found its way back home.
+            <br><br>
+            Throughout the year-long campaign we documented the restoration process of Honda's first car, the N600, and dove into Honda's history and the story behind Tim Mings, the only full-time Honda N600 mechanic left.
+          </div>
+        </div>
+        <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/342532547?title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><div class="media-caption">Small Car, Big Dreams - Restoring Serial One</div></div>
+        <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/818905416?title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><div class="media-caption">Petersen Automotive Museum Deep Dive</div></div>
+      </div>
+    </div>
+    
+    <!-- 13. GILLETTE -->
+    <div class="tile" data-medium="digital e-commerce" data-category="lifestyle">
+      <video class="tile-video" autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/gillette_thumbnail.webm"></video>
+      <div class="tile-glow"></div><div class="tile-glare"></div><div class="tile-frame"></div><div class="tile-specular"></div><div class="tile-refraction"></div>
+      <div class="close-btn"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>
+      <div class="tile-label"><div class="label-main">Gillette</div><div class="label-sub">Exfoliating Razor</div></div>
+      <div class="detail-view">
+        <div class="detail-header"><div class="detail-eyebrow">Gillette Labs</div><div class="detail-title">Exfoliating Razor</div></div>
+        <div class="detail-body">
+          <div class="detail-desc">
+            Gillette came to us in the process of transitioning to a new rebrand as <i>Gillette Labs</i>, focusing on differentiating themselves in the men's facial care market through progress and innovation. Their all-new <b>Razor with Exfoliating Bar</b>, designed to exfoliate and clean skin as it shaves, is the perfect tech-forward product to launch their new positioning.
+            <br><br>
+            To highlight the green exfoliating razor we used black and white background photography with streaks of light spotlighting the supple skin left behind with each stroke. We captured content for the American, UK, and Asian markets that was featured on the Gillette Labs website, Amazon store page, and across social and digital.
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 14. HONDA HR-V -->
+    <div class="tile" data-medium="film social experiential" data-category="automotive">
+      <video class="tile-video" autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/selfie_thumbnail.webm"></video>
+      <div class="tile-glow"></div><div class="tile-glare"></div><div class="tile-frame"></div><div class="tile-specular"></div><div class="tile-refraction"></div>
+      <div class="close-btn"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>
+      <div class="tile-label"><div class="label-main">Honda HR-V</div><div class="label-sub">Selfie Edition</div></div>
+      <div class="detail-view">
+        <div class="detail-header"><div class="detail-eyebrow">Honda HR-V</div><div class="detail-title">Selfie Edition</div></div>
+        <div class="detail-body">
+          <div class="detail-desc">
+            In the HR-V's introduction to the North American market we wanted to have a little fun with its target audience. To promote the all-new 2016 HR-V Honda released a video debuting the <i>SLF</i> trim level with our beta tester, Ashley, for April Fools Day.
+          </div>
+        </div>
+        <div class="media-item"><div class="video-container"><iframe src="https://player.vimeo.com/video/124381036?title=0&byline=0&portrait=0&badge=0&color=ffffff" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><div class="media-caption">Honda HR-V Selfie Edition</div></div>
+      </div>
+    </div>
+
+    <!-- 15. SHURE 100 YEARS -->
+    <div class="tile" data-medium="digital social film" data-category="tech lifestyle">
+      <video class="tile-video" autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/shure100_thumbnail.webm" poster="https://www.craigkuzniknelson.com/s/shure100_thumbnail.gif"></video>
+      <div class="tile-glow"></div><div class="tile-glare"></div><div class="tile-frame"></div><div class="tile-specular"></div>
+      <div class="close-btn"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>
+      <div class="tile-label"><div class="label-main">Shure</div><div class="label-sub">100 Years</div></div>
+      <div class="detail-view">
+        <div class="detail-header"><div class="detail-eyebrow">Shure</div><div class="detail-title">100 Years</div></div>
+        <div class="detail-body">
+          <div class="detail-desc">
+            Shure's history is the history of sound. As a company of engineers, concert-goers, performers and presenters&#8212;they make products with a passion fueled by a deep understanding and respect for the needs of the people they make them for. Since 1925, Shure has been a technology leader whose products have set the industry standard and become synonymous with superior quality and reliability for generations.
+            <br><br>
+            We created an <b>all-new design language and brand book</b> to celebrate this milestone, building on a legacy of iconic cultural moments and performances that stand the test of time. The impactful visuals carry through every facet of the brand moving forward in anything from advertising to packaging, events, digital, and anywhere else the brand shows up in 2025.
+          </div>
+        </div>
+        <div class="media-grid media-grid--three">
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1741031402776-1CG8NCS81MGTLDR6XFLG/red_motion.gif" alt="Shure 100 Red"></div><div class="media-caption">Musicians</div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1741031328077-KXUAV6LFCKJCQ4X95B3K/green.png" alt="Shure 100 Green"></div><div class="media-caption">Creators</div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1741031399992-74WAZNWVAPFOSGB10A50/black_motion.gif" alt="Shure 100 Black"></div><div class="media-caption">Conferencing</div></div>
+        </div>
+        <div class="media-grid media-grid--three">
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1741031447203-3UNKT0KPMGQRR7X2CHAJ/purple.png" alt="Shure 100 Purple"></div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1741031328611-HT4B23KNLGSVPFOL24TB/black.png" alt="Shure 100 Black Static"></div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1741031326829-OZUJ0GU4I2J3DYJMT62H/blue.png" alt="Shure 100 Blue"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 16. CHARLES SCHWAB - ONLY SCHWAB -->
+    <div class="tile" data-medium="digital print social" data-category="finance">
+      <video class="tile-video" autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/onlyschwab_thumbnail.webm" poster="https://www.craigkuzniknelson.com/s/onlyschwab.thumbnail.gif"></video>
+      <div class="tile-glow"></div><div class="tile-glare"></div><div class="tile-frame"></div><div class="tile-specular"></div>
+      <div class="close-btn"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>
+      <div class="tile-label"><div class="label-main">Schwab</div><div class="label-sub">Only Schwab</div></div>
+      <div class="detail-view">
+        <div class="detail-header"><div class="detail-eyebrow">Charles Schwab</div><div class="detail-title">Only Schwab</div></div>
+        <div class="detail-body">
+          <div class="detail-desc">
+            The financial category has never been more crowded; whether by centuries-old banks or months-old fintech startups, customers have a lot to choose from.
+            <br><br>
+            The original disruptor in the 80s, Charles Schwab is uniquely positioned to help its clients navigate the modern investing landscape while giving them the peace of mind that comes with a well-established institution.
+            <br><br>
+            To reach Schwab's target audience of affluent investors near retirement, we tailored <b>sophisticated print, social, and digital ads</b> designed to standout in their favorite publications and online.
+          </div>
+        </div>
+        <div class="media-grid">
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/7d785514-a0bd-436e-ac05-2366f9d8e385/Sheep_NYT.png" alt="NYT - Sheep"></div><div class="media-caption">NYT</div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/c5e009fb-4110-4769-8a7f-910517a2e3c5/Coffee_WSJ.png" alt="WSJ - Coffee"></div><div class="media-caption">WSJ</div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/2435f969-4663-4af4-ae73-340d34a8c070/Fish_NewYorker.png" alt="New Yorker - Fish"></div><div class="media-caption">New Yorker</div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/f92038e0-7af2-4533-b40b-8d6625ffd2b7/Yes_Atlantic.png" alt="Atlantic - Yes"></div><div class="media-caption">Atlantic</div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/db589347-2513-49d2-bd67-4cfb843e30d4/Safe_LATimes.png" alt="LA Times - Safe"></div><div class="media-caption">LA Times</div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/e96eb15c-ba2a-47bf-8407-c5a2631551b6/Chair_Smithsonian.png" alt="Smithsonian - Chair"></div><div class="media-caption">Smithsonian</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 17. LIV GOLF -->
+    <div class="tile" data-medium="experiential social" data-category="sports">
+      <video class="tile-video" autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/livgolf_thumbnail.webm" poster="https://www.craigkuzniknelson.com/s/livgolf_thumbnail.gif"></video>
+      <div class="tile-glow"></div><div class="tile-glare"></div><div class="tile-frame"></div><div class="tile-specular"></div>
+      <div class="close-btn"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>
+      <div class="tile-label"><div class="label-main">LIV Golf</div><div class="label-sub">Larger Than LIV</div></div>
+      <div class="detail-view">
+        <div class="detail-header"><div class="detail-eyebrow">LIV Golf</div><div class="detail-title">Larger Than LIV</div></div>
+        <div class="detail-body">
+          <div class="detail-desc">
+            As a challenger brand, LIV Golf likes to do things a little differently. Since the upstart league formed in 2022 they've embraced that ethos by trying to inject some life back into a centuries-old game that had gotten stagnant in recent years.
+            <br><br>
+            That's why for their 2025 schedule reveal we wanted to go big and embody their tagline&#8212;<b>Golf, But Louder</b>&#8212;in a reveal video and content series.
+            <br><br>
+            For each city on the tour we created life-like <b>3D OOH</b> that represented what the brand was all about and was tailored to each location. The larger-than-life installations became social fodder for the brand to use throughout the year and as highlights in their beginning of season schedule reveal.
+          </div>
+        </div>
+        <div class="media-grid media-grid--auto">
+          <div class="media-item no-radius"><div class="video-container no-radius"><video autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/DC.mp4" poster="https://www.craigkuzniknelson.com/s/DC.gif"></video></div><div class="media-caption">Washington D.C.</div></div>
+          <div class="media-item no-radius"><div class="video-container no-radius"><video autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/Riyadh.mp4" poster="https://www.craigkuzniknelson.com/s/Riyadh.gif"></video></div><div class="media-caption">Riyadh</div></div>
+          <div class="media-item no-radius"><div class="video-container no-radius"><video autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/HongKong.mp4" poster="https://www.craigkuzniknelson.com/s/HongKong.gif"></video></div><div class="media-caption">Hong Kong</div></div>
+          <div class="media-item no-radius"><div class="video-container no-radius"><video autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/Derbyshire.mp4" poster="https://www.craigkuzniknelson.com/s/Derbyshire.gif"></video></div><div class="media-caption">Derbyshire</div></div>
+          <div class="media-item no-radius"><div class="video-container no-radius"><video autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/Chicago.mp4" poster="https://www.craigkuzniknelson.com/s/Chicago.gif"></video></div><div class="media-caption">Chicago</div></div>
+          <div class="media-item no-radius"><div class="video-container no-radius"><video autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/Singapore.mp4" poster="https://www.craigkuzniknelson.com/s/Singapore.gif"></video></div><div class="media-caption">Singapore</div></div>
+          <div class="media-item no-radius"><div class="video-container no-radius"><video autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/Detroit.mp4" poster="https://www.craigkuzniknelson.com/s/Detroit.gif"></video></div><div class="media-caption">Detroit</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 18. ADOBE PERFORMANCE CREATIVE -->
+    <div class="tile" data-medium="digital social" data-category="tech">
+      <video class="tile-video" autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/adobeperformance_thumbnail.webm" poster="https://www.craigkuzniknelson.com/s/adobeperformance_thumb.gif"></video>
+      <div class="tile-glow"></div><div class="tile-glare"></div><div class="tile-frame"></div><div class="tile-specular"></div>
+      <div class="close-btn"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>
+      <div class="tile-label"><div class="label-main">Adobe</div><div class="label-sub">Performance Creative</div></div>
+      <div class="detail-view">
+        <div class="detail-header"><div class="detail-eyebrow">Adobe</div><div class="detail-title">Performance Creative</div></div>
+        <div class="detail-body">
+          <div class="detail-desc">
+            Adobe's performance creative work is designed to scale&#8212;meeting audiences everywhere with campaigns that inspire creativity and deliver results.
+            <br><br>
+            I lead the creative for some of Adobe's most iconic products, including <b>Photoshop, Acrobat, Express, and Creative Cloud</b>, collaborating with their studio team to define ideas and establish the visual direction.
+            <br><br>
+            Together, we adapt and expand those campaigns across platforms and regions, ensuring bold concepts translate into measurable impact.
+          </div>
+        </div>
+        <div class="media-grid media-grid--three">
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1756150884075-QLA0XH1KALUMK2EP8YKP/FY25Q3_Photoshop_Ps+on+iPhone+RTB+Content-Selfie-ASO+In-App+Event-1x1-EN.jpg" alt="Photoshop Mobile - Selfie"></div><div class="media-caption">Photoshop Mobile ASO</div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1756150928141-BPUVWP17OY9DMFG76015/FY25Q3-Photoshop-Ps+on+iPhone+RTB+Content-Key+Visual-DigitalZine-ASO+In-App+Event+-1x1-EN.png" alt="Photoshop Mobile - Zine"></div><div class="media-caption">Digital Zine</div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1756150941470-O2K3PRK1SQ5AH1JRE8XQ/FY25Q3-Photoshop-Ps+on+iPhone+RTB+Content-Key+Visual-MainCharacterEnergy-ASO+In-App+Event-1x1-EN.png" alt="Photoshop Mobile - Main Character"></div><div class="media-caption">Main Character Energy</div></div>
+        </div>
+        <div class="media-grid">
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/c1f17c1a-29e3-4748-a1ff-79c1f1ff9a9a/Acq1_Email-ezgif.com-video-to-gif-converter.gif" alt="Creative Cloud Creator Series"></div><div class="media-caption">CC Creator Series - Email</div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/a29c3d85-307e-4727-bcbf-5eb486eabdf4/Hope_Email.gif" alt="Photoshop Brand Campaign"></div><div class="media-caption">PS Brand Campaign - Email</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 19. MICROSOFT EDGE -->
+    <div class="tile" data-medium="digital film" data-category="tech">
+      <video class="tile-video" autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/microsoft_buddybag.mp4" poster="https://www.craigkuzniknelson.com/s/microsoft_buddybag.gif"></video>
+      <div class="tile-glow"></div><div class="tile-glare"></div><div class="tile-frame"></div><div class="tile-specular"></div>
+      <div class="close-btn"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>
+      <div class="tile-label"><div class="label-main">Microsoft</div><div class="label-sub">Edge Shopping</div></div>
+      <div class="detail-view">
+        <div class="detail-header"><div class="detail-eyebrow">Microsoft</div><div class="detail-title">Edge Shopping</div></div>
+        <div class="detail-body">
+          <div class="detail-desc">
+            We partnered with Microsoft for a <b>360 digital demand generation campaign</b>. Our objective was to reshape the perception of Microsoft Edge as the ultimate browser for online shopping and savings.
+            <br><br>
+            As a key component, <b>Bing AI Copilot</b> showcased Edge's cutting-edge, AI-powered shopping capabilities.
+          </div>
+        </div>
+        <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/febb72cf-1654-45bb-b85f-aa36d8d604f2/microsoft_placements.jpg" alt="Microsoft Edge Placements"></div><div class="media-caption">Campaign Placements</div></div>
+      </div>
+    </div>
+
+    <!-- 20. ADOBE x WEBBYS -->
+    <div class="tile" data-medium="experiential social" data-category="tech">
+      <video class="tile-video" autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/adobewebbys_thumbnail.webm" poster="https://www.craigkuzniknelson.com/s/adobewebbys_thumbnail.gif"></video>
+      <div class="tile-glow"></div><div class="tile-glare"></div><div class="tile-frame"></div><div class="tile-specular"></div>
+      <div class="close-btn"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>
+      <div class="tile-label"><div class="label-main">Adobe x Webbys</div><div class="label-sub">Creator Weekend</div></div>
+      <div class="detail-view">
+        <div class="detail-header"><div class="detail-eyebrow">Adobe x Webbys</div><div class="detail-title">Creator Weekend</div></div>
+        <div class="detail-body">
+          <div class="detail-desc">
+            As a proud sponsor of the Webby Awards, Adobe hosted <b>Creator Weekend</b> in NYC&#8212;an influencer-packed celebration of creativity and culture.
+            <br><br>
+            Our agency led the concept, design, and overall creative vision for the event, working with the production team to deliver bold, immersive experiences throughout the space.
+            <br><br>
+            High above the New York skyline, we transformed the venue with a custom <b>Photoshop photobooth</b> where creators were literally "given their flowers"&#8212;and surprised guests with exclusive, event-only merch including one-of-a-kind hats, pins, and patches.
+          </div>
+        </div>
+        <div class="media-grid">
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1755733391349-WDN5J7BITGJEAFR5TS90/Webbys_Backdrop.webp" alt="Webbys Backdrop"></div><div class="media-caption">Event Backdrop</div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1755733387140-E5TLQ8825RTCY0UPYX5R/panel1.jpg" alt="Panel 1"></div><div class="media-caption">Panel</div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1755733393973-F0RO6D8IQOP8LP675QXW/Webbys_PSApp2.jpeg" alt="Photoshop App"></div><div class="media-caption">Photoshop Photobooth</div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1755733388271-5VN43NQTOQ0KGK5S04P4/crowd.jpg" alt="Crowd"></div><div class="media-caption">Creator Weekend Crowd</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 21. PAYPAL SECURITY -->
+    <div class="tile" data-medium="film" data-category="finance tech">
+      <video class="tile-video" autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/PP_Security.mp4" poster="https://www.craigkuzniknelson.com/s/PP_Security.gif"></video>
+      <div class="tile-glow"></div><div class="tile-glare"></div><div class="tile-frame"></div><div class="tile-specular"></div>
+      <div class="close-btn"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>
+      <div class="tile-label"><div class="label-main">PayPal</div><div class="label-sub">Security & Rewards</div></div>
+      <div class="detail-view">
+        <div class="detail-header"><div class="detail-eyebrow">PayPal</div><div class="detail-title">Security & Rewards</div></div>
+        <div class="detail-body">
+          <div class="detail-desc">
+            We collaborated closely with PayPal's marketing team to create <b>animated sequences</b> highlighting the security and rewards features available to users on the PayPal app.
+            <br><br>
+            Utilizing their brand toolkit we expanded their design and animation guidelines, pushing their typically flat style with <b>dynamic movement and visual effects</b>.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 22. ACROBAT STUDIO -->
+    <div class="tile" data-medium="digital film social" data-category="tech">
+      <video class="tile-video" autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/acrobatstudio_thumbnail.webm"></video>
+      <div class="tile-glow"></div><div class="tile-glare"></div><div class="tile-frame"></div><div class="tile-specular"></div>
+      <div class="close-btn"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>
+      <div class="tile-label"><div class="label-main">Adobe</div><div class="label-sub">Acrobat Studio</div></div>
+      <div class="detail-view">
+        <div class="detail-header"><div class="detail-eyebrow">Adobe</div><div class="detail-title">Acrobat Studio</div></div>
+        <div class="detail-body">
+          <div class="detail-desc"><b>Adobe Acrobat Studio</b></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 23. SENTINELONE -->
+    <div class="tile" data-medium="film digital social" data-category="tech">
+      <video class="tile-video" autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/clouds.mp4" poster="https://www.craigkuzniknelson.com/s/clouds.gif"></video>
+      <div class="tile-glow"></div><div class="tile-glare"></div><div class="tile-frame"></div><div class="tile-specular"></div>
+      <div class="close-btn"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>
+      <div class="tile-label"><div class="label-main">SentinelOne</div><div class="label-sub">Singularity Cloud</div></div>
+      <div class="detail-view">
+        <div class="detail-header"><div class="detail-eyebrow">SentinelOne</div><div class="detail-title">Singularity Cloud</div></div>
+        <div class="detail-body">
+          <div class="detail-desc">
+            To introduce SentinelOne's best-in-class cloud security we <b>dramatized the threats</b> that IT managers and corporations face every day. These security risks came to life as storm clouds that we produced through practical and special effects.
+            <br><br>
+            With the help of SentinelOne our hero is able to detect, monitor, and calm the storm long before it hits. This <b>360 campaign</b> came to life as a hero TVC as well as through social and digital channels.
+          </div>
+        </div>
+        <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/8976c9a6-0f54-4ded-b720-d1b80b202205/sentinel_one_placements.png" alt="SentinelOne Placements"></div><div class="media-caption">Campaign Placements</div></div>
+      </div>
+    </div>
+
+    <!-- 24. ADOBE x NWSL -->
+    <div class="tile" data-medium="social digital experiential" data-category="sports tech">
+      <video class="tile-video" autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/adobenwsl_thumbnail.webm" poster="https://www.craigkuzniknelson.com/s/adobenwsl_thumbnail.gif"></video>
+      <div class="tile-glow"></div><div class="tile-glare"></div><div class="tile-frame"></div><div class="tile-specular"></div>
+      <div class="close-btn"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>
+      <div class="tile-label"><div class="label-main">Adobe x NWSL</div><div class="label-sub">Creator Club</div></div>
+      <div class="detail-view">
+        <div class="detail-header"><div class="detail-eyebrow">Adobe x NWSL</div><div class="detail-title">Creator Club</div></div>
+        <div class="detail-body">
+          <div class="detail-desc">
+            As a proud sponsor of the National Women's Soccer League, Adobe wanted to do more than show up on the sidelines&#8212;they wanted to celebrate the people who make it all possible: <b>the fans</b>.
+            <br><br>
+            We partnered with local artists in five NWSL cities to design <b>custom patches</b> that captured the culture, pride, and spirit of their communities. Those designs showed up everywhere&#8212;from social and digital content, to in-game field boards, to exclusive giveaways during championship weekend.
+            <br><br>
+            The patches were also used to create templates on <b>Adobe Express</b>, giving supporters across the country the chance to remix, personalize, and share their own creations in honor of their favorite clubs.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 25. SHURE MOVEMIC -->
+    <div class="tile" data-medium="digital social film e-commerce" data-category="tech lifestyle">
+      <video class="tile-video" autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/movemic_thumbnail.webm" poster="https://www.craigkuzniknelson.com/s/movemic_thumbnail.gif"></video>
+      <div class="tile-glow"></div><div class="tile-glare"></div><div class="tile-frame"></div><div class="tile-specular"></div>
+      <div class="close-btn"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>
+      <div class="tile-label"><div class="label-main">Shure</div><div class="label-sub">MoveMic 88+</div></div>
+      <div class="detail-view">
+        <div class="detail-header"><div class="detail-eyebrow">Shure</div><div class="detail-title">Made With MoveMic</div></div>
+        <div class="detail-body">
+          <div class="detail-desc">
+            To introduce Shure's all-new <b>MoveMic 88+</b>, the first-ever wireless direct-to-phone microphone for content creators, we put it in the hands of professional filmmaker <a href="https://www.imdb.com/name/nm8231254/" target="_blank" style="color:inherit;"><b>Emiliano Ruprah</b></a>, an Emmy-nominated documentarian, to take us behind-the-scenes of his latest project in the remote jungles of Calakmul, MX.
+            <br><br>
+            For his latest film it was the perfect tool to be able to capture the sounds of the animals deep in the jungle where more traditional microphones are harder to carry in.
+            <br><br>
+            We followed along as he used the mic to capture audio of bats and howler monkeys, proving that this is the <b>perfect mic for content creators</b> in even the most remote locations.
+          </div>
+        </div>
+        <div class="media-grid media-grid--three">
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1741040471826-QDI0VC9IJSHEPG7Z26HQ/100CANON_842.png" alt="MoveMic BTS"></div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1741040506169-WT13KZGDELIADQFIJ82Z/100CANON_451.png" alt="MoveMic BTS"></div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1741040535645-BEU0SL01Q80KJ9JJVBH8/100CANON_071.png" alt="MoveMic BTS"></div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1741040424191-ACC4FBAD0V9HXTUVMMJF/SHURE_MX_STILLS2231.png" alt="MoveMic Stills"></div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1741040442514-3KNDL6VYD4R0NMJ87LCT/SHURE_MX_STILLS0221.png" alt="MoveMic Stills"></div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1741040460683-ROMPKDFLG6GDXU5FHSV0/100CANON_846.png" alt="MoveMic BTS"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 26. ARCO -->
+    <div class="tile" data-medium="digital film" data-category="automotive">
+      <video class="tile-video" autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/arco_thumbnail.webm"></video>
+      <div class="tile-glow"></div><div class="tile-glare"></div><div class="tile-frame"></div><div class="tile-specular"></div>
+      <div class="close-btn"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>
+      <div class="tile-label"><div class="label-main">ARCO</div><div class="label-sub">Hanna The Hula Girl</div></div>
+      <div class="detail-view">
+        <div class="detail-header"><div class="detail-eyebrow">ARCO Gas</div><div class="detail-title">Hanna The Hula Girl</div></div>
+        <div class="detail-body">
+          <div class="detail-desc">
+            To introduce ARCO's new spokeswoman, <b>Hanna the Hula Girl</b> (voiced by <a href="https://en.wikipedia.org/wiki/Judy_Greer" target="_blank" style="color:inherit;">Judy Greer</a>)&#8212;a lovable dashboard mascot that enjoys going on adventures with all the money she saves from getting TOP TIER&#174; gas for less at ARCO&#8212;we wanted to integrate her into ARCO's social and digital marketing. To do this, we created an introduction spot to run online and showcased her on <a href="https://www.arco.com" target="_blank" style="color:inherit;">arco.com</a>.
+          </div>
+        </div>
+        <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/735d607a-83b8-4197-a1a3-51ec909c1469/arcohulagirlwebsite.png" alt="ARCO Website Desktop"></div><div class="media-caption">ARCO Website Desktop</div></div>
+        <div class="media-grid">
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/ada6f420-9c58-4c78-b2b5-2f459923f152/ARCO_Mobile.png" alt="ARCO Website Mobile"></div><div class="media-caption">ARCO Website Mobile</div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1682016588842-0C8PIOSUOPYPDWXPDFN2/ARCO_Desktop3.jpeg" alt="ARCO Desktop"></div></div>
+        </div>
+        <div class="press-section">
+          <div class="press-title">Press</div>
+          <div class="press-grid">
+            <a href="https://popicon.life/hanna-arco-spokesdoll/" target="_blank" class="press-item"><span><b>Pop Icon:</b> How Hanna became ARCO's spokesdoll star</span></a>
+            <a href="https://www.csnews.com/arco-introduces-new-brand-ambassador" target="_blank" class="press-item"><span><b>CSN:</b> ARCO introduces a new brand ambassador</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 27. CRASH BANDITS -->
+    <div class="tile" data-medium="film social print" data-category="personal">
+      <video class="tile-video" autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/crashbandits_thumbnail.webm" poster="https://www.craigkuzniknelson.com/s/crashbandits_thumbnail.gif"></video>
+      <div class="tile-glow"></div><div class="tile-glare"></div><div class="tile-frame"></div><div class="tile-specular"></div>
+      <div class="close-btn"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>
+      <div class="tile-label"><div class="label-main">Crash Bandits</div><div class="label-sub">The End</div></div>
+      <div class="detail-view">
+        <div class="detail-header"><div class="detail-eyebrow">The Crash Bandits</div><div class="detail-title">The End</div></div>
+        <div class="detail-body">
+          <div class="detail-desc">
+            Over the years I've done some design work for my good friends' band, <a href="https://thecrashbandits.bandcamp.com/" target="_blank" style="color:inherit;"><b>The Crash Bandits</b></a>, and these are a few of my favorite pieces.
+          </div>
+        </div>
+        <div class="media-grid">
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/86d3769d-656a-4421-acf3-f477b2cbd184/CB_Farewell.png" alt="Farewell Show Poster"></div><div class="media-caption">Farewell Show Poster</div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1682042486454-TWSAVEYH7AE98O3F0XKK/CB_DoggDays.png" alt="Dogg Days Poster"></div><div class="media-caption">Dogg Days</div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1682042486421-AL1A9PMEO33U48ZI6XJ5/CB_Snowmen.png" alt="Snowmen Poster"></div><div class="media-caption">Snowmen</div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1682042614940-JSBACQ4SWEMNCL1EBCFS/CB_B-Sides_Cover.png" alt="B-Sides Cover"></div><div class="media-caption">B-Sides Album Art</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 28. SHARKMAN -->
+    <div class="tile" data-medium="film" data-category="personal">
+      <video class="tile-video" autoplay loop muted playsinline src="https://www.craigkuzniknelson.com/s/sharkman_thumbnail.webm" poster="https://www.craigkuzniknelson.com/s/sharkman_thumbnail.gif"></video>
+      <div class="tile-glow"></div><div class="tile-glare"></div><div class="tile-frame"></div><div class="tile-specular"></div>
+      <div class="close-btn"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>
+      <div class="tile-label"><div class="label-main">Sharkman</div><div class="label-sub">Super 8 Short Film</div></div>
+      <div class="detail-view">
+        <div class="detail-header"><div class="detail-eyebrow">Straight 8 Film Festival</div><div class="detail-title">Sharkman</div></div>
+        <div class="detail-body">
+          <div class="detail-desc">
+            As a side-project in 2017 some coworkers and I entered into the <a href="https://www.straight8.net/shootout-2017" target="_blank" style="color:inherit;"><b>Straight 8 Super 8 film competition</b></a>. Everything was shot and edited in-camera and undeveloped film was sent to be mixed with a soundtrack that we provided. That's right, we never saw the final piece until it aired live at the <b>2017 Cannes Lions</b>&#8212;so we had no idea if anything we shot even turned out!
+            <br><br>
+            Unfortunately for us, our film stopped exposing before it ran out, causing our audio to get out-of-sync. I took some time to re-edit the piece together to see how it should have been.
+          </div>
+        </div>
+        <div class="media-grid media-grid--three">
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1682054371160-NKK64X0R6I7TM4EXFGB6/0000_sharkman1.jpeg" alt="Hand-Painted Title"></div><div class="media-caption">Hand-Painted Title</div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1682054371114-CV97PJOK9UVNZ6JEOZ9G/0001_sharkman2.jpeg" alt="Behind The Scenes"></div><div class="media-caption">Behind The Scenes</div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1682054467107-WBP1SBSH0ZM7Q58KO1UD/straight8_poster.jpeg" alt="Straight 8 Poster"></div><div class="media-caption">Straight 8 Poster</div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1682054635094-TJ6OO13L3G41AO1K3IIW/0002_sharkman3.jpeg" alt="Film Reel"></div><div class="media-caption">Promotional Film Reel</div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1682054635902-7HIW65699T98W9FA2UJK/0004_sharkman5.jpeg" alt="Cannes Cinema"></div><div class="media-caption">Cin&#233;ma Les Arcades &#224; Cannes</div></div>
+          <div class="media-item"><div class="media-image"><img src="https://images.squarespace-cdn.com/content/v1/641e713d324064015fd14f35/1682054635110-V9T0GMSFA593NNCBVJ0O/0005_sharkman6.jpeg" alt="Festival Screening"></div><div class="media-caption">Festival Screening</div></div>
+        </div>
+      </div>
+    </div>
+
+
+
+  </section></main>
+
+  <footer><div>&copy; 2026 CRAIG K NELSON</div></footer>
+</div>
+
+<script>
+  let isAnyTileExpanded = false;
+  let currentRect = [0,0,0,0], pulsedTile = null, hoverStartTime = -999, glitchDisplacement = 0;
+  let pX = 0, pY = 0, vX = 0, vY = 0;
+
+  const canvas = document.getElementById('fluid-canvas'), gl = canvas.getContext('webgl', { antialias: true, depth: false });
+  gl.getExtension('OES_standard_derivatives');
+
+  const vs = `attribute vec2 a_pos; void main() { gl_Position = vec4(a_pos, 0, 1); }`;
+  const fsSim = `precision highp float; uniform sampler2D u_buffer; uniform vec2 u_res; uniform vec2 u_mouse; uniform vec4 u_rect; uniform float u_strength; uniform float u_time; uniform float u_hoverStart; uniform float u_aspect; uniform float u_radius;
+    float sdRoundedBox(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r; }
+    void main() {
+      vec2 uv = gl_FragCoord.xy / u_res; float e = 1.0 / u_res.x; vec2 centerUv = (uv - 0.5) * 1.004 + 0.5;
+      float h = texture2D(u_buffer, centerUv).r;
+      float n = texture2D(u_buffer, centerUv + vec2(0, e)).r, s = texture2D(u_buffer, centerUv + vec2(0, -e)).r, w = texture2D(u_buffer, centerUv + vec2(-e, 0)).r, o = texture2D(u_buffer, centerUv + vec2(e, 0)).r;
+      float res = (n + s + w + o) * 0.5 - texture2D(u_buffer, centerUv).g; res *= 0.985;
+      float d = distance(uv, u_mouse); if (d < 0.045) res += (0.045 - d) * u_strength * 1.8;
+      float localTime = u_time - u_hoverStart;
+      if (localTime > 0.0 && localTime < 3.0) {
+        vec2 p = uv - u_rect.xy; p.x *= u_aspect; vec2 b = u_rect.zw; b.x *= u_aspect;
+        res += smoothstep(0.02, 0.0, abs(sdRoundedBox(p, b, u_radius * u_aspect))) * sin(localTime * 2.5) * exp(-localTime * 1.5) * 0.06;
+      }
+      float edgeFade = smoothstep(0.0, 0.08, uv.x) * smoothstep(0.0, 0.08, 1.0 - uv.x) * smoothstep(0.0, 0.08, uv.y) * smoothstep(0.0, 0.08, 1.0 - uv.y);
+      res *= mix(0.92, 1.0, edgeFade);
+      gl_FragColor = vec4(res, h, 0, 1);
+    }`;
+
+  const fsRender = `
+    #extension GL_OES_standard_derivatives : enable
+    precision highp float;
+    uniform sampler2D u_buffer;
+    uniform vec2 u_res;
+    uniform float u_time;
+    uniform float u_glitch; 
+    uniform float u_mode;
+    float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+    void main() {
+      vec2 uv = gl_FragCoord.xy / u_res;
+      float time = u_time;
+      float jitter = u_glitch * 0.15;
+      if (hash(vec2(time)) > 0.985) { jitter += (hash(vec2(uv.y * 0.25, time)) - 0.5) * 0.08; }
+      vec2 glitchUV = uv + vec2(jitter, 0.0);
+      float h = texture2D(u_buffer, glitchUV).r;
+      float e = 1.0 / u_res.x;
+      float h1 = texture2D(u_buffer, glitchUV + vec2(e, 0)).r, h2 = texture2D(u_buffer, glitchUV + vec2(-e, 0)).r, h3 = texture2D(u_buffer, glitchUV + vec2(0, e)).r, h4 = texture2D(u_buffer, glitchUV + vec2(0, -e)).r;
+      float intensity = length(vec2(h1 - h2, h3 - h4));
+      float shift = 0.25 * intensity;
+      float r = texture2D(u_buffer, glitchUV + vec2(shift, 0.0)).r, b = texture2D(u_buffer, glitchUV - vec2(shift, 0.0)).r;
+      vec3 waveCol = vec3(r * 1.5, h * 0.9, b * 1.8) + (0.5 + 0.5 * cos(5.0 * intensity + vec3(0.0, 2.0, 4.0))) * (intensity * 2.5);
+      vec3 colD = mix(vec3(0.08, 0.08, 0.09), waveCol, clamp(intensity * 14.0, 0.0, 1.0));
+      vec3 colL = mix(vec3(0.96, 0.96, 0.97), mix(vec3(1.0), clamp(mix(vec3(dot(clamp(waveCol, 0.0, 1.0), vec3(0.3, 0.6, 0.1))), waveCol, 1.8), 0.0, 1.0) / (max(waveCol.r, max(waveCol.g, waveCol.b)) + 0.001), 0.65), smoothstep(0.005, 0.1, intensity));
+      gl_FragColor = vec4(mix(colD, colL, u_mode) + (u_mode > 0.5 ? -1.0 : 1.0) * hash(uv + time * 0.02) * 0.03, 1.0);
+    }
+  `;
+
+  function createProg(f) { const p = gl.createProgram(), s1 = gl.createShader(gl.VERTEX_SHADER), s2 = gl.createShader(gl.FRAGMENT_SHADER); gl.shaderSource(s1, vs); gl.compileShader(s1); gl.shaderSource(s2, f); gl.compileShader(s2); gl.attachShader(p, s1); gl.attachShader(p, s2); gl.linkProgram(p); return p; }
+  const pSim = createProg(fsSim), pRenderFinal = createProg(fsRender);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  let texs = [], cur = 0;
+
+  function createFBO() { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 512, 512, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.texParameteri(gl.TEXTURE_2D, 10241, 9729); gl.texParameteri(gl.TEXTURE_2D, 10240, 9729); gl.texParameteri(gl.TEXTURE_2D, 10242, 33071); gl.texParameteri(gl.TEXTURE_2D, 10243, 33071); const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, 36064, gl.TEXTURE_2D, t, 0); return { t, f }; }
+  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; texs = [createFBO(), createFBO()]; }
+  window.addEventListener('resize', resize); resize();
+
+  const projectGrid = document.getElementById('project-grid');
+  
+  const tiles = document.querySelectorAll('.tile');
+  tiles.forEach(tile => {
+    tile.addEventListener('click', (e) => {
+      if (tile.classList.contains('is-expanded') || e.target.closest('.close-btn')) return;
+      tiles.forEach(t => t.classList.remove('is-expanded'));
+      tile.classList.add('is-expanded');
+      isAnyTileExpanded = true;
+      setTimeout(() => {
+        tile.querySelectorAll('video').forEach(v => {
+          if (v.paused) v.play().catch(()=>{});
+        });
+      }, 150);
+      window.scrollTo({ top: tile.offsetTop - 20, behavior: 'smooth' });
+    });
+    const closeBtn = tile.querySelector('.close-btn');
+    if(closeBtn) closeBtn.addEventListener('click', e => { e.stopPropagation(); tile.classList.remove('is-expanded'); isAnyTileExpanded = false; });
+    tile.addEventListener("mouseenter", () => { 
+      if (!projectGrid.classList.contains('is-list-view')) {
+        hoverStartTime = performance.now() * 0.001; pulsedTile = tile; 
+      }
+    });
+    tile.addEventListener("mousemove", e => {
+      if(tile.classList.contains('is-expanded') || projectGrid.classList.contains('is-list-view')) return;
+      let r = tile.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      tile.style.transform = `perspective(1500px) rotateX(${(py-0.5)*16}deg) rotateY(${(px-0.5)*-16}deg) scale3d(1.02, 1.02, 1.02)`;
+      tile.style.setProperty('--mouse-x', `${px * 100}%`); tile.style.setProperty('--mouse-y', `${py * 100}%`);
+      tile.style.setProperty('--glare-pos', `${px * 100}% ${py * 100}%`);
+    });
+    tile.addEventListener("mouseleave", () => { if(!tile.classList.contains('is-expanded')) tile.style.transform = ""; });
+  });
+
+  window.addEventListener('mousemove', e => { vX = Math.abs(e.clientX - pX); vY = Math.abs(e.clientY - pY); pX = e.clientX; pY = e.clientY; });
+
+  const viewSwitch = document.getElementById('view-btn');
+  viewSwitch.addEventListener('click', () => {
+    viewSwitch.classList.toggle('is-list');
+    if (viewSwitch.classList.contains('is-list')) {
+      projectGrid.classList.add('is-list-view');
+      tiles.forEach(t => { if (!t.classList.contains('is-expanded')) t.style.transform = ''; });
+      pulsedTile = null; hoverStartTime = -999;
+    } else {
+      projectGrid.classList.remove('is-list-view');
+    }
+  });
+
+  const dropdowns = document.querySelectorAll('.custom-dropdown');
+  dropdowns.forEach(d => {
+    const trigger = d.querySelector('.dropdown-trigger');
+    if(trigger) trigger.addEventListener('click', e => { e.stopPropagation(); dropdowns.forEach(o => { if(o!==d) o.classList.remove('is-open'); }); d.classList.toggle('is-open'); });
+    d.querySelectorAll('.dropdown-option').forEach(opt => opt.addEventListener('click', () => {
+      const val = opt.dataset.value, key = d.id.replace('dropdown-', '');
+      if(trigger) trigger.textContent = val === 'all' ? key.toUpperCase() : opt.textContent;
+      d.classList.remove('is-open');
+      d.querySelectorAll('.dropdown-option').forEach(o => o.classList.remove('is-selected'));
+      opt.classList.add('is-selected');
+      const filters = {}; dropdowns.forEach(dr => {
+        const sel = dr.querySelector('.is-selected');
+        filters[dr.id.replace('dropdown-', '')] = sel ? sel.dataset.value : 'all';
+      });
+      tiles.forEach(t => {
+        let match = true;
+        for (let k in filters) {
+          if (filters[k] !== 'all') {
+            const tags = (t.dataset[k] || '').split(' ');
+            if (!tags.includes(filters[k])) match = false;
+          }
+        }
+        t.style.display = match ? '' : 'none';
+      });
+    }));
+  });
+  window.addEventListener('click', () => dropdowns.forEach(d => d.classList.remove('is-open')));
+
+  let isLightMode = false;
+  document.getElementById('theme-btn').addEventListener('click', () => { isLightMode = !isLightMode; document.documentElement.classList.toggle('light-mode'); });
+
+  /* Glitch element groups: text (full intensity) vs UI (30% intensity) */
+  const glitchTextEls = document.querySelectorAll('.wordmark, .meta-tag, .label-main, .label-sub, footer div, .stat-val, .stat-label');
+  const glitchUIEls = document.querySelectorAll('.dropdown-trigger, .view-switch, .theme-switch');
+  let isGlitchFrame = false;
+
+  /* Full-page signal tear — rare, brilliant color displacement */
+  function triggerFullPageTear() {
+    if (!isAnyTileExpanded && Math.random() > 0.985) {
+      glitchDisplacement = (Math.random() - 0.5) * 0.15;
+      document.body.classList.add('is-glitching');
+      setTimeout(() => { glitchDisplacement = 0; document.body.classList.remove('is-glitching'); }, 150);
+    }
+    setTimeout(triggerFullPageTear, 3000 + Math.random() * 8000);
+  }
+  triggerFullPageTear();
+
+  function shaderHash(t) { const v = Math.sin(t * 91.2228) * 43758.5453; return v - Math.floor(v); }
+
+  function loop(now) {
+    const next = 1 - cur, time = now * 0.001;
+
+    /* --- Synchronized Horizontal Tear Glitch (frequent, subtle) --- */
+    /* Purely geometric: translateX + RGB text-shadow. No brightness/contrast/opacity. */
+    if (!isAnyTileExpanded && shaderHash(time) > 0.992) {
+      isGlitchFrame = true;
+      const intensity = shaderHash(time + 5.0) > 0.7 ? 1.0 : 0.5;
+      const rgbOff1 = (shaderHash(time + 1.0) * 6 * intensity + 1.5).toFixed(1);
+      const rgbOff2 = (shaderHash(time + 2.0) * 6 * intensity + 1.5).toFixed(1);
+      const shiftX  = ((shaderHash(time + 3.0) - 0.5) * 10 * intensity).toFixed(1);
+
+      /* Sync WebGL displacement to same frame */
+      glitchDisplacement = parseFloat(shiftX) * 0.008;
+
+      /* Text elements: full-intensity horizontal tear + RGB split */
+      glitchTextEls.forEach(el => {
+        el.style.transition = 'none';
+        el.style.textShadow = `${-rgbOff1}px 0 0 var(--glitch-shadow-1), ${rgbOff2}px 0 0 var(--glitch-shadow-2)`;
+        el.style.transform = `translateX(${shiftX}px)`;
+      });
+      /* UI elements: 30% intensity — stays functional, just jitters */
+      glitchUIEls.forEach(el => {
+        el.style.transition = 'none';
+        el.style.textShadow = `${(-rgbOff1 * 0.3).toFixed(1)}px 0 0 var(--glitch-shadow-1), ${(rgbOff2 * 0.3).toFixed(1)}px 0 0 var(--glitch-shadow-2)`;
+        el.style.transform = `translateX(${(shiftX * 0.2).toFixed(1)}px)`;
+      });
+    } else if (isGlitchFrame) {
+      isGlitchFrame = false;
+      glitchDisplacement = 0;
+      glitchTextEls.forEach(el => { el.style.transition = ''; el.style.textShadow = ''; el.style.transform = ''; });
+      glitchUIEls.forEach(el => { el.style.transition = ''; el.style.textShadow = ''; el.style.transform = ''; });
+    }
+    
+    if (pulsedTile) {
+      const r = pulsedTile.getBoundingClientRect();
+      currentRect = [(r.left + r.width / 2) / window.innerWidth, 1.0 - (r.top + r.height / 2) / window.innerHeight, (r.width / 2) / window.innerWidth, (r.height / 2) / window.innerHeight];
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, texs[next].f); gl.viewport(0, 0, 512, 512); gl.useProgram(pSim);
+    gl.bindTexture(gl.TEXTURE_2D, texs[cur].t);
+    gl.uniform2f(gl.getUniformLocation(pSim, "u_res"), 512, 512); gl.uniform2f(gl.getUniformLocation(pSim, "u_mouse"), pX/window.innerWidth, 1.0-(pY/window.innerHeight));
+    gl.uniform4f(gl.getUniformLocation(pSim, "u_rect"), currentRect[0], currentRect[1], currentRect[2], currentRect[3]);
+    gl.uniform1f(gl.getUniformLocation(pSim, "u_strength"), Math.min((vX+vY)/15, 1.0)); gl.uniform1f(gl.getUniformLocation(pSim, "u_time"), time);
+    gl.uniform1f(gl.getUniformLocation(pSim, "u_hoverStart"), hoverStartTime); gl.uniform1f(gl.getUniformLocation(pSim, "u_aspect"), window.innerWidth/window.innerHeight);
+    gl.uniform1f(gl.getUniformLocation(pSim, "u_radius"), 32.0/window.innerWidth);
+    const aS = gl.getAttribLocation(pSim, "a_pos"); gl.enableVertexAttribArray(aS); gl.vertexAttribPointer(aS, 2, gl.FLOAT, false, 0, 0);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.useProgram(pRenderFinal);
+    gl.bindTexture(gl.TEXTURE_2D, texs[next].t);
+    gl.uniform2f(gl.getUniformLocation(pRenderFinal, "u_res"), canvas.width, canvas.height); gl.uniform1f(gl.getUniformLocation(pRenderFinal, "u_time"), time);
+    gl.uniform1f(gl.getUniformLocation(pRenderFinal, "u_glitch"), glitchDisplacement); gl.uniform1f(gl.getUniformLocation(pRenderFinal, "u_mode"), isLightMode ? 1.0 : 0.0);
+    const aR = gl.getAttribLocation(pRenderFinal, "a_pos"); gl.enableVertexAttribArray(aR); gl.vertexAttribPointer(aR, 2, gl.FLOAT, false, 0, 0);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    cur = next; vX *= 0.92; vY *= 0.92; requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+</script>
+</body>
+</html>
